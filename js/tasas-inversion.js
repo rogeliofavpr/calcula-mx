@@ -4,10 +4,9 @@
    ⚠️  CAMBIAN SEGUIDO: revisar cada 1–2 semanas (CETES, cada martes).
 
    Fuentes:
-     · CETES ....... Subasta semanal de Banxico (martes). cetesdirecto.com
-     · Nu .......... blog.nu.com.mx (tasas y GAT de Cajitas)
-     · Otras apps .. sitio de cada institución y comparadores (tasas.mx),
-                     verificados en la fecha de abajo.
+     · CETES ....... Rendimientos de la subasta primaria de Banxico.
+     · Nu y apps ... Sitios y fichas de las instituciones.
+     · Enlaces y supuestos de la comparación: /rendimientos.
 
    Cada opción:
      tipo: 'vista'  → el rendimiento se paga y capitaliza cada día.
@@ -17,8 +16,8 @@
    ========================================================================= */
 
 const TASAS_INVERSION = {
-  revisado: '12 de noviembre de 2026',
-  subastaCetes: '10 de noviembre de 2026',
+  revisado: '11 de diciembre de 2026',
+  subastaCetes: '8 de diciembre de 2026',
   inflacionEsperada: 4.0, /* % anual; implícita en la GAT real que publica Nu */
 
   opciones: [
@@ -27,47 +26,51 @@ const TASAS_INVERSION = {
       liquidez: 'Cada 28 días', proteccion: 'Gobierno Federal',
       condicion: 'En cetesdirecto.com desde $100. Al vencer se reinvierte.' },
     { id: 'cetes91', grupo: 'CETES (Gobierno de México)', nombre: 'CETES 91 días', tipo: 'plazo', plazoDias: 91, base: 360,
-      tramos: [{ tasa: 6.47 }],
+      tramos: [{ tasa: 6.45 }],
       liquidez: 'Cada 91 días', proteccion: 'Gobierno Federal',
       condicion: 'En cetesdirecto.com desde $100.' },
     { id: 'cetes182', grupo: 'CETES (Gobierno de México)', nombre: 'CETES 182 días', tipo: 'plazo', plazoDias: 182, base: 360,
-      tramos: [{ tasa: 6.61 }],
+      tramos: [{ tasa: 6.67 }],
       liquidez: 'Cada 182 días', proteccion: 'Gobierno Federal',
       condicion: 'En cetesdirecto.com desde $100.' },
     { id: 'cetes364', grupo: 'CETES (Gobierno de México)', nombre: 'CETES 364 días', tipo: 'plazo', plazoDias: 364, base: 360,
-      tramos: [{ tasa: 6.95 }],
+      tramos: [{ tasa: 6.88 }],
       liquidez: 'Cada 364 días', proteccion: 'Gobierno Federal',
-      condicion: 'En cetesdirecto.com desde $100. Se subasta cada dos semanas: esta es la tasa de la subasta del 10 de noviembre de 2026.' },
+      condicion: 'En cetesdirecto.com desde $100. La tasa de subasta es una referencia, no una cotización futura.' },
 
     { id: 'nu247', grupo: 'Nu', nombre: 'Nu · Cajita 24/7', tipo: 'vista', base: 365,
-      tramos: [{ tasa: 6.50 }],
+      tramos: [{ tasa: 6.25 }],
       liquidez: 'Inmediata', proteccion: 'IPAB (400 mil UDIs)',
-      condicion: 'Sin monto mínimo.' },
+      condicion: 'Desde $0.01. Tasa publicada del 1 al 30 de diciembre de 2026.' },
     { id: 'nuturbo', grupo: 'Nu', nombre: 'Nu · Cajita Turbo', tipo: 'vista', base: 365,
-      tramos: [{ hasta: 25000, tasa: 13.00 }, { tasa: 6.50 }],
+      tramos: [{ hasta: 25000, tasa: 13.00 }, { tasa: 6.25 }],
       liquidez: 'Inmediata', proteccion: 'IPAB (400 mil UDIs)',
-      condicion: '13 % hasta $25,000 si haces al menos una compra al mes con tu tarjeta Nu (promoción hasta el 18 de noviembre de 2026). Lo que pase de $25,000 lo calculamos en la Cajita 24/7.' },
+      condicion: '13 % hasta $25,000 si haces al menos una compra con tarjeta Nu cada 30 días. Vigencia publicada hasta el 30 de diciembre de 2026 o hasta que termine la promoción. El excedente se simula en la Cajita 24/7.' },
+    { id: 'nu7', grupo: 'Nu', nombre: 'Nu · Ahorro congelado 7 días', tipo: 'plazo', plazoDias: 7, base: 365,
+      tramos: [{ tasa: 6.30 }],
+      liquidez: 'Cada 7 días', proteccion: 'IPAB (400 mil UDIs)',
+      condicion: 'Desde $50. Tasa para contrataciones del 1 al 30 de diciembre de 2026.' },
     { id: 'nu28', grupo: 'Nu', nombre: 'Nu · Ahorro congelado 28 días', tipo: 'plazo', plazoDias: 28, base: 365,
-      tramos: [{ tasa: 6.60 }],
+      tramos: [{ tasa: 6.35 }],
       liquidez: 'Cada 28 días', proteccion: 'IPAB (400 mil UDIs)',
-      condicion: 'Desde $50.' },
+      condicion: 'Desde $50. Tasa para contrataciones del 1 al 30 de diciembre de 2026.' },
     { id: 'nu90', grupo: 'Nu', nombre: 'Nu · Ahorro congelado 90 días', tipo: 'plazo', plazoDias: 90, base: 365,
-      tramos: [{ tasa: 6.70 }],
+      tramos: [{ tasa: 6.45 }],
       liquidez: 'Cada 90 días', proteccion: 'IPAB (400 mil UDIs)',
-      condicion: 'Desde $50.' },
+      condicion: 'Desde $50. Tasa para contrataciones del 1 al 30 de diciembre de 2026.' },
     { id: 'nu180', grupo: 'Nu', nombre: 'Nu · Ahorro congelado 180 días', tipo: 'plazo', plazoDias: 180, base: 365,
-      tramos: [{ tasa: 6.80 }],
+      tramos: [{ tasa: 6.55 }],
       liquidez: 'Cada 180 días', proteccion: 'IPAB (400 mil UDIs)',
-      condicion: 'Desde $50.' },
+      condicion: 'Desde $50. Tasa para contrataciones del 1 al 30 de diciembre de 2026.' },
 
     { id: 'mercadopago', grupo: 'Otras apps', nombre: 'Mercado Pago', tipo: 'vista', base: 365,
       tramos: [{ hasta: 25000, tasa: 12.00 }, { tasa: 0 }],
       liquidez: 'Inmediata', proteccion: 'Revisa en la app',
-      condicion: '12 % hasta $25,000 si cumples el reto del mes (ingresar o gastar un mínimo); si no, hasta 6 %. Con Meli+ (de pago) hasta 15 % en Apartados. Lo que pase de $25,000 no lo contamos: revisa en la app si te paga algo.' },
+      condicion: 'Escenario ilustrativo: hasta 12 % en saldo disponible si cumples el reto de tu cuenta. Solo se simulan los primeros $25,000; confirma en tu app el límite, los requisitos y qué tasa aplica al excedente. No se simulan los Apartados de Meli+.' },
     { id: 'openbank', grupo: 'Otras apps', nombre: 'Openbank · Cuenta Open', tipo: 'vista', base: 365,
-      tramos: [{ hasta: 30000, tasa: 13.00 }, { hasta: 1000000, tasa: 7.00 }, { tasa: 6.50 }],
+      tramos: [{ hasta: 30000, tasa: 13.00 }, { hasta: 1000000, tasa: 6.40 }, { tasa: 6.25 }],
       liquidez: 'Inmediata', proteccion: 'IPAB (400 mil UDIs)',
-      condicion: '13 % hasta $30,000, 7 % hasta $1 millón y 6.5 % lo demás, con la cuenta Open+ y el dinero en apartados. El 13 % pide al menos una compra, pago de servicios o recarga al mes con tarjeta Openbank; si no, ese tramo rinde 7 %.' },
+      condicion: '13 % hasta $30,000 con una operación elegible al mes (compra, pago de servicio o recarga). Sin cumplirla, 6.40 % hasta $1 millón. Sobre el excedente de $1 millón se aplica 6.25 %. Solo en Apartados Open.' },
     { id: 'didi', grupo: 'Otras apps', nombre: 'DiDi Cuenta', tipo: 'vista', base: 365,
       tramos: [{ hasta: 10000, tasa: 15.00 }, { tasa: 7.00 }],
       liquidez: 'Inmediata', proteccion: 'Prosofipo (25 mil UDIs)',
@@ -75,7 +78,7 @@ const TASAS_INVERSION = {
     { id: 'klar', grupo: 'Otras apps', nombre: 'Klar · Inversión flexible', tipo: 'vista', base: 365,
       tramos: [{ tasa: 6.00 }],
       liquidez: 'Inmediata', proteccion: 'Prosofipo (25 mil UDIs)',
-      condicion: '6 % sin membresía; 8 % con Klar Plus o Platino (de pago).' }
+      condicion: 'Se simula la tasa Light de 6 %. Klar publica 8 % para Plus y Platino; confirma tu segmento en la app.' }
   ]
 };
 
