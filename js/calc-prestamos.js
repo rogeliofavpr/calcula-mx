@@ -12,6 +12,8 @@
   if (!form) return;
   var out = $('#loan-result');
   var tabla = $('#loan-tabla');
+  var comparacion = $('#loan-comparacion');
+  var plazosComunes = [1, 3, 6, 12, 18, 24, 36, 48, 60, 84, 120, 180, 240, 360, 480];
 
   function pagoFijo(monto, i, n) {
     return i === 0 ? monto / n : monto * i / (1 - Math.pow(1 + i, -n));
@@ -34,17 +36,56 @@
     return Math.pow(1 + (lo + hi) / 2, 12) - 1;
   }
 
+  function compararPlazos(monto, i, meses, comision, conIva, pagoProm, total) {
+    var alternativas = [meses];
+    var otros = plazosComunes.filter(function (p) { return p !== meses; });
+    var anterior = otros.filter(function (p) { return p < meses; }).pop();
+    var siguiente = otros.find(function (p) { return p > meses; });
+    if (anterior) alternativas.push(anterior);
+    if (siguiente) alternativas.push(siguiente);
+    if (alternativas.length < 3) alternativas.push(anterior ? otros[otros.length - 2] : otros[1]);
+
+    var filas = alternativas.sort(function (a, b) { return a - b; }).map(function (n) {
+      var esBase = n === meses;
+      var pago = pagoFijo(monto, i, n);
+      var interes = Math.max(0, pago * n - monto);
+      // Sin redondear cada cuota; el IVA se aplica únicamente a los intereses.
+      var totalPlazo = esBase ? total : monto + interes * (conIva ? 1 + IVA : 1);
+      var diferencia = totalPlazo - total;
+      var etiqueta = Math.abs(diferencia) < 0.005 ? 'Sin diferencia' :
+        fmt.mxn(Math.abs(diferencia)) + (diferencia > 0 ? ' más' : ' menos');
+      return '<tr><th scope="row">' + n + ' meses' + (esBase ? ' (elegido)' : '') + '</th>' +
+        '<td>' + fmt.mxn(esBase ? pagoProm : totalPlazo / n) + '</td>' +
+        '<td>' + fmt.mxn(totalPlazo + comision) + '</td>' +
+        '<td>' + (esBase ? 'Referencia' : etiqueta) + '</td></tr>';
+    });
+    comparacion.hidden = false;
+    comparacion.innerHTML =
+      '<h2 id="loan-comparacion-titulo">Compara plazos con el mismo préstamo</h2>' +
+      '<p>Mismo monto, tasa y comisión. El costo total suma mensualidades y comisión de apertura. ' +
+      'Si la comisión se descuenta al inicio, el efectivo que recibes es menor; no es una cuota adicional al final. ' +
+      'No incluye seguros ni otros cargos.</p>' +
+      '<div class="table-scroll" tabindex="0" role="region" aria-label="Comparación de plazos"><table class="amort"><thead><tr>' +
+      '<th scope="col">Plazo</th><th scope="col">' + (conIva ? 'Mensualidad promedio' : 'Mensualidad') + '</th>' +
+      '<th scope="col">Costo total</th><th scope="col">Frente al plazo elegido</th></tr></thead><tbody>' +
+      filas.join('') + '</tbody></table></div>';
+  }
+
   function calcular(e) {
     if (e) e.preventDefault();
     var monto = fmt.parse($('#loan-amount').value);
-    var tasaAnual = fmt.parse($('#loan-rate').value) / 100;
+    var tasaTexto = $('#loan-rate').value;
+    var tasaAnual = fmt.parse(tasaTexto) / 100;
     var meses = Math.round(fmt.parse($('#loan-months').value));
     var comisionPct = fmt.parse($('#loan-fee').value) / 100;
     var conIva = $('#loan-iva').checked;
 
-    if (!(monto > 0) || !(meses > 0)) {
-      out.innerHTML = '<p class="result-empty">Ingresa monto, tasa y plazo.</p>';
+    if (!(monto > 0) || !/\d/.test(tasaTexto) || tasaAnual < 0 ||
+        !(meses >= 1 && meses <= 480) || comisionPct < 0 || comisionPct >= 1) {
+      out.innerHTML = '<p class="result-empty">Revisa monto, tasa, plazo (1 a 480 meses) y comisión (menor a 100 %).</p>';
       tabla.innerHTML = '';
+      comparacion.hidden = true;
+      comparacion.innerHTML = '';
       return;
     }
 
@@ -80,7 +121,8 @@
     rows += fila('Pago mensual' + (conIva ? ' (promedio; baja con el tiempo)' : ''), pagoProm);
     rows += fila('Total de intereses', totInteres);
     if (conIva) rows += fila('Total de IVA sobre intereses', totIva);
-    rows += filaFuerte('Total a pagar', totPagado);
+    if (comision > 0) rows += fila('Total de mensualidades', totPagado);
+    rows += filaFuerte(comision > 0 ? 'Costo total con comisión' : 'Total a pagar', totPagado + comision);
 
     out.innerHTML =
       '<p class="result-caption">RESULTADO ESTIMADO</p>' +
@@ -98,7 +140,9 @@
       '<th>Capital</th><th>Interés</th>' + thIva + '<th>Saldo</th></tr></thead><tbody>' +
       filas.join('') + '</tbody></table></div>';
 
-    fmt.track('calculo_prestamo', { meses: meses, con_iva: conIva });
+    compararPlazos(monto, i, meses, comision, conIva, pagoProm, totPagado);
+    out.dataset.done = '1';
+    if (e) fmt.track('calculo_prestamo', { meses: meses, con_iva: conIva });
   }
 
   function fila(label, monto) {
@@ -111,5 +155,4 @@
 
   form.addEventListener('submit', calcular);
   form.addEventListener('input', function () { if (out.dataset.done) calcular(); });
-  form.addEventListener('submit', function () { out.dataset.done = '1'; });
 })();

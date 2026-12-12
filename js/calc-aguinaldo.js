@@ -10,29 +10,66 @@
   var form = $('#agui-form');
   if (!form) return;
   var out = $('#agui-result');
+  var comparacion = $('#agui-comparacion');
+  var trabajadosInput = $('#agui-trabajados');
+  var inicioInput = $('#agui-inicio');
+  var finInput = $('#agui-fin');
+  var estadoFechas = $('#agui-fechas-estado');
+  var inicioAnio = Date.UTC(D.anioVigente, 0, 1);
+  var inicioProximoAnio = Date.UTC(D.anioVigente + 1, 0, 1);
+  var msPorDia = 86400000;
+  var diasAnio = (inicioProximoAnio - inicioAnio) / msPorDia;
+  trabajadosInput.max = diasAnio;
+  trabajadosInput.value = diasAnio;
+  [inicioInput, finInput].forEach(function (campo) {
+    campo.min = D.anioVigente + '-01-01';
+    campo.max = D.anioVigente + '-12-31';
+  });
+  inicioInput.value = D.anioVigente + '-07-01';
+  finInput.value = finInput.max;
+
+  function aplicarFechas() {
+    var primero = inicioInput.valueAsNumber;
+    var ultimo = finInput.valueAsNumber;
+    if (!Number.isFinite(primero) || !Number.isFinite(ultimo) ||
+        primero < inicioAnio || ultimo >= inicioProximoAnio || ultimo < primero) {
+      estadoFechas.textContent = 'Elige dos fechas de ' + D.anioVigente + ' en orden.';
+      return;
+    }
+    var dias = (ultimo - primero) / msPorDia + 1;
+    trabajadosInput.value = dias;
+    estadoFechas.textContent = 'Agregamos ' + dias + (dias === 1 ? ' día al cálculo.' : ' días al cálculo.');
+    if (fmt.parse($('#agui-sueldo').value) > 0) calcular();
+  }
+
+  function estimar(sueldoMensual, dias, trabajados) {
+    var salarioDiario = sueldoMensual / 30;
+    var diasPagar = dias * (trabajados / diasAnio);
+    var bruto = salarioDiario * diasPagar;
+    var exento = Math.min(bruto, D.diasExentosAguinaldo * D.umaDiaria);
+    var gravado = Math.max(0, bruto - exento);
+    var extra = F.isrPagoExtraordinario(sueldoMensual, gravado);
+    return { salarioDiario: salarioDiario, diasPagar: diasPagar, bruto: bruto, exento: exento,
+      gravado: gravado, tasa: extra.tasa, isr: extra.isr, neto: bruto - extra.isr };
+  }
 
   function calcular(e) {
     if (e) e.preventDefault();
     var sueldoMensual = fmt.parse($('#agui-sueldo').value);
-    var dias = fmt.parse($('#agui-dias').value) || D.diasAguinaldoLey;
-    var trabajados = Math.min(fmt.parse($('#agui-trabajados').value) || 365, 365);
+    var dias = fmt.parse($('#agui-dias').value);
+    var trabajados = fmt.parse(trabajadosInput.value);
 
-    if (!(sueldoMensual > 0)) {
-      out.innerHTML = '<p class="result-empty">Ingresa tu sueldo mensual bruto.</p>';
+    if (!(sueldoMensual > 0) || !Number.isInteger(dias) || dias < 1 || dias > 90 ||
+        !Number.isInteger(trabajados) || trabajados < 1 || trabajados > diasAnio) {
+      out.innerHTML = '<p class="result-empty">Ingresa tu sueldo mensual bruto y días válidos de aguinaldo y de trabajo.</p>';
+      comparacion.hidden = true;
+      comparacion.innerHTML = '';
       return;
     }
 
-    var salarioDiario = sueldoMensual / 30;
-    var diasPagar = dias * (trabajados / 365);
-    var bruto = salarioDiario * diasPagar;
-
-    var exento = Math.min(bruto, D.diasExentosAguinaldo * D.umaDiaria);
-    var gravado = Math.max(0, bruto - exento);
-
-    /* ISR de la parte gravada — método del art. 174 RLISR. */
-    var extra = F.isrPagoExtraordinario(sueldoMensual, gravado);
-    var tasa = extra.tasa, isrAguinaldo = extra.isr;
-    var neto = bruto - isrAguinaldo;
+    var r = estimar(sueldoMensual, dias, trabajados);
+    var salarioDiario = r.salarioDiario, diasPagar = r.diasPagar, bruto = r.bruto;
+    var exento = r.exento, gravado = r.gravado, tasa = r.tasa, isrAguinaldo = r.isr, neto = r.neto;
 
     var rows = '';
     rows += fila('Salario diario (sueldo ÷ 30)', salarioDiario);
@@ -52,7 +89,26 @@
       ' días de salario antes del 20 de diciembre (LFT art. 87). Exención con UMA ' +
       D.anioVigente + ' de ' + fmt.mxn(D.umaDiaria) + ' e ISR por el método del art. 174 RLISR. Estimación educativa.</p>';
 
-    fmt.track('calculo_aguinaldo', {});
+    comparacion.hidden = trabajados === diasAnio;
+    if (!comparacion.hidden) {
+      var completo = estimar(sueldoMensual, dias, diasAnio);
+      comparacion.innerHTML =
+        '<h2 id="agui-comparacion-titulo">Tu aguinaldo frente a un año completo</h2>' +
+        '<p>La comparación usa el mismo sueldo y número de días de prestación.</p>' +
+        '<div class="table-scroll" tabindex="0" role="region" aria-label="Comparación de aguinaldo"><table class="amort">' +
+        '<thead><tr><th scope="col">Escenario</th><th scope="col">Bruto</th><th scope="col">ISR estimado</th><th scope="col">Neto</th></tr></thead>' +
+        '<tbody>' + filaComparacion('Tu periodo (' + trabajados + ' días)', r) +
+        filaComparacion('Año completo (' + diasAnio + ' días)', completo) + '</tbody></table></div>';
+    } else {
+      comparacion.innerHTML = '';
+    }
+    out.dataset.done = '1';
+    if (e) fmt.track('calculo_aguinaldo', {});
+  }
+
+  function filaComparacion(label, r) {
+    return '<tr><th scope="row">' + label + '</th><td>' + fmt.mxn(r.bruto) +
+      '</td><td>' + fmt.mxn(r.isr) + '</td><td>' + fmt.mxn(r.neto) + '</td></tr>';
   }
 
   function fila(label, monto, cls) {
@@ -67,6 +123,13 @@
   }
 
   form.addEventListener('submit', calcular);
-  form.addEventListener('input', function () { if (out.dataset.done) calcular(); });
-  form.addEventListener('submit', function () { out.dataset.done = '1'; });
+  form.addEventListener('input', function (e) {
+    if (e.target === inicioInput || e.target === finInput) {
+      estadoFechas.textContent = '';
+      return;
+    }
+    if (e.target === trabajadosInput) estadoFechas.textContent = '';
+    if (out.dataset.done) calcular();
+  });
+  $('#agui-aplicar-fechas').addEventListener('click', aplicarFechas);
 })();
