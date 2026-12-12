@@ -48,9 +48,9 @@ const DATOS_FISCALES = {
   diasPrimaAntiguedadPorAnio: 12,
   primaAntiguedadToleMultiploSM: 2,
 
-  /* Indemnización constitucional por despido injustificado (LFT art. 48):
-     3 meses de salario (90 días) + 20 días de salario por cada año de
-     servicio (LFT art. 50, fr. II, sólo relación por tiempo indeterminado). */
+  /* Indemnización constitucional (LFT art. 48): tres meses de salario.
+     Los 20 días por año son un concepto distinto y no automático
+     (p. ej., arts. 49 y 50, fr. II, en relaciones por tiempo indeterminado). */
   diasIndemnizacionConstitucional: 90,
   diasPorAnioDespidoInjustificado: 20,
 
@@ -152,16 +152,23 @@ const DATOS_FISCALES = {
   ]
 };
 
-/* TARIFA ISR anual — Art. 152 LISR. Se obtiene de la tarifa mensual × 12,
-   que es como la publican el SAT y el DOF para el ejercicio 2026. */
-DATOS_FISCALES.tarifaAnual = DATOS_FISCALES.tarifaMensual.map(function (r) {
-  return [
-    r[0] === 0.01 ? 0.01 : +(r[0] * 12).toFixed(2),
-    r[1] === Infinity ? Infinity : +(r[1] * 12).toFixed(2),
-    +(r[2] * 12).toFixed(2),
-    r[3]
-  ];
-});
+/* TARIFA ISR anual 2026 — arts. 97 y 152 LISR.
+   Anexo 8 RMF 2026, sección C.II (DOF 28/12/2025):
+   https://dof.gob.mx/nota_detalle_popup.php?codigo=5777219
+   Usar los importes publicados, no la tarifa mensual multiplicada por 12. */
+DATOS_FISCALES.tarifaAnual = [
+  [0.01,       10135.11,   0,          1.92],
+  [10135.12,   86022.11,   194.59,     6.40],
+  [86022.12,   151176.19,  5051.37,   10.88],
+  [151176.20,  175735.66,  12140.13,  16.00],
+  [175735.67,  210403.69,  16069.64,  17.92],
+  [210403.70,  424353.97,  22282.14,  21.36],
+  [424353.98,  668840.14,  67981.92,  23.52],
+  [668840.15,  1276925.98, 125485.07, 30.00],
+  [1276925.99, 1702567.97, 307910.81, 32.00],
+  [1702567.98, 5107703.92, 444116.23, 34.00],
+  [5107703.93, Infinity,   1601862.46,35.00]
+];
 
 /* =========================================================================
    FISCAL — utilidades de cálculo compartidas por las calculadoras.
@@ -170,7 +177,10 @@ const FISCAL = {
 
   /* ISR conforme a una tarifa ([li, ls, cuota, pct]). */
   isr(base, tarifa) {
-    if (!(base > 0)) return 0;
+    if (!Number.isFinite(base) || !(base > 0)) return 0;
+    /* La tarifa anual fija tramos al centavo. Normalizamos su base para
+       que una deducción con fracciones de centavo no quede entre tramos. */
+    if (tarifa === DATOS_FISCALES.tarifaAnual) base = Math.round(base * 100) / 100;
     for (let i = 0; i < tarifa.length; i++) {
       const r = tarifa[i];
       if (base >= r[0] && base <= r[1]) {

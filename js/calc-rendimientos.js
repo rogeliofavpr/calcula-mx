@@ -48,7 +48,7 @@
     if (selDonde.value !== PERSONALIZADA) return porId[selDonde.value];
     return {
       id: PERSONALIZADA, nombre: 'Tu tasa', tipo: 'vista', base: 365,
-      tramos: [{ tasa: fmt.parse(inTasa.value) }],
+      tramos: [{ tasa: fmt.parseTasa(inTasa.value) }],
       liquidez: '—', proteccion: '—', condicion: 'Tasa anual que escribiste, con rendimiento diario.'
     };
   }
@@ -56,7 +56,7 @@
   function alCambiarDonde() {
     var o = opcionElegida();
     if (o.id !== PERSONALIZADA) inTasa.value = fmt.num(o.tramos[0].tasa);
-    detalleTasa.textContent = o.id === PERSONALIZADA ? 'Escribe la tasa anual que te ofrecen.' : textoTramos(o) + '. ' + o.condicion;
+    detalleTasa.textContent = o.id === PERSONALIZADA ? 'Escribe la tasa anual, por ejemplo 6.25 o 6,25.' : textoTramos(o) + '. ' + o.condicion;
   }
 
   /* ---------- Simulación ---------- */
@@ -124,7 +124,14 @@
     if (e) e.preventDefault();
     var p = leer();
     var o = opcionElegida();
-    if (!(p.inicial > 0 || p.mensual > 0) || !(p.meses > 0) || !(o.tramos[0].tasa >= 0)) {
+    if (o.id === PERSONALIZADA && !Number.isFinite(o.tramos[0].tasa)) {
+      inTasa.setAttribute('aria-invalid', 'true');
+      out.innerHTML = '<p class="result-empty">Ingresa una tasa anual válida, por ejemplo 6.25 o 6,25 (sin separador de miles).</p>';
+      comparativo.innerHTML = '';
+      return;
+    }
+    inTasa.removeAttribute('aria-invalid');
+    if (!(p.inicial > 0 || p.mensual > 0) || !(p.meses > 0)) {
       out.innerHTML = '<p class="result-empty">Escribe cuánto vas a meter, por cuánto tiempo y dónde.</p>';
       comparativo.innerHTML = '';
       return;
@@ -209,7 +216,7 @@
   selDonde.addEventListener('change', function () { alCambiarDonde(); calcular(); });
   inTasa.addEventListener('input', function () {
     if (selDonde.value !== PERSONALIZADA) selDonde.value = PERSONALIZADA;
-    detalleTasa.textContent = 'Escribe la tasa anual que te ofrecen.';
+    detalleTasa.textContent = 'Escribe la tasa anual, por ejemplo 6.25 o 6,25.';
   });
   comparativo.addEventListener('click', function (e) {
     var b = e.target.closest('[data-opcion]');
