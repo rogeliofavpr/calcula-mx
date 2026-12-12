@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/ads.css?v=2">
   <script defer src="/js/tax-data.js?v=2"></script>
   <script defer src="/js/site.js?v=2"></script>
-  <script defer src="/js/calc-prestamos.js?v=2"></script>
+  <script defer src="/js/calc-prestamos.js?v=3"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -116,11 +116,12 @@
         <button class="button block" type="submit">Calcular préstamo <span aria-hidden="true">→</span></button>
       </form>
 
-      <div class="result" id="loan-result">
+      <div class="result" id="loan-result" aria-live="polite">
         <p class="result-empty">Ingresa los datos del crédito y presiona <strong>Calcular préstamo</strong>.</p>
       </div>
     </div>
 
+    <section id="loan-comparacion" class="how" aria-labelledby="loan-comparacion-titulo" hidden></section>
     <div id="loan-tabla" class="prose"></div>
 
     <div class="how">
@@ -137,6 +138,8 @@
   <section class="prose">
     <h2>Sobre esta calculadora</h2>
     <p>Funciona para cualquier crédito de pagos fijos: personal, de nómina, automotriz o hipotecario. Solo ajusta el plazo en meses (por ejemplo, 240 para 20 años).</p>
+    <h3>¿Menor mensualidad o menor costo?</h3>
+    <p>En un préstamo ilustrativo de $100,000 al 24 % anual, sin comisión ni IVA, el pago baja de unos $5,287 a $3,923 al pasar de 24 a 36 meses. A cambio, en total pagas alrededor de $14,348 más. Usa el comparador con tu monto y revisa si el pago cabe en tu presupuesto antes de elegir. Para comparar ofertas de distintos bancos, también revisa el CAT, seguros y cuánto recibes realmente.</p>
     <h3>¿Qué tasa debo poner?</h3>
     <p>La tasa de interés anual ordinaria que te ofrecen. Si te dan una tasa mensual, multiplícala por 12. No uses el CAT: ese ya incluye comisiones.</p>
 
@@ -194,7 +197,7 @@
 </footer>
 
 <div class="consent" hidden>
-  <p>Este sitio muestra anuncios de Google (AdSense), que usa cookies. Si aceptas, también medimos el tráfico con Google Analytics. Consulta el <a href="/privacidad">aviso de privacidad</a>.</p>
+  <p>Este sitio puede mostrar anuncios de Google (AdSense), que usa cookies. Si aceptas, también medimos el tráfico con Google Analytics. Consulta el <a href="/privacidad">aviso de privacidad</a>.</p>
   <div class="actions">
     <button data-reject>Rechazar</button>
     <button data-accept>Aceptar</button>

@@ -55,10 +55,11 @@ DNS (Hostinger): `www` y apex apuntando a Vercel; `www.calculamx.net` como domin
 
 ### Cómo funcionan los anuncios
 
-El script base de AdSense (`pagead2.googlesyndication.com/...`) se carga **sin condición** en
-el `<head>` de cada página — así lo pide Google para verificar el sitio y para que **Auto
-ads** funcione. Google Analytics, en cambio, solo se carga si la persona acepta el aviso de
-cookies (`js/site.js`).
+El código de AdSense está en el `<head>` de las páginas con contenido que se quiere
+monetizar. No lo incluyas en el 404 ni en las páginas de navegación, legales o informativas
+que no tendrán anuncios. La portada mantiene la etiqueta de verificación
+`google-adsense-account` y el archivo `ads.txt` sigue público en la raíz.
+Google Analytics solo se carga si la persona acepta el aviso de cookies (`js/site.js`).
 
 Dos formas de mostrar anuncios, no son excluyentes:
 
@@ -75,8 +76,11 @@ Dos formas de mostrar anuncios, no son excluyentes:
 2. ❌ Primera revisión rechazada (oct 2026) sin motivo específico. Cambios hechos: se quitaron
    los marcadores de anuncios, se agregaron 10 guías con fuentes oficiales y enlaces desde cada
    calculadora, y "Contacto" en el pie.
-3. ⬜ Pedir nueva revisión en AdSense → Sitios cuando las guías estén indexadas (2–3 semanas;
-   revisar en Search Console). La revisión tarda de unos días a 2–4 semanas.
+3. El panel del 26 de octubre indica «Contenido de poco valor» y, aparte, `ads.txt`
+   no encontrado. El 12 de diciembre el archivo público responde con el ID correcto.
+4. ⬜ Antes de solicitar otra revisión: comprobar la versión pública, revisar la indexación
+   de las páginas principales en Search Console y volver a verificar el estado de
+   `ads.txt` en AdSense → Sitios.
 4. No hagas clic en tus propios anuncios.
 
 ## Actualizar las tablas fiscales (cada enero–febrero)
