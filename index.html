@@ -23,7 +23,8 @@
   <link rel="stylesheet" href="/ads.css?v=2">
   <script defer src="/js/tax-data.js?v=3"></script>
   <script defer src="/js/site.js?v=3"></script>
-  <script defer src="/js/hero.js?v=2"></script>
+  <link rel="stylesheet" href="/home-2027.css?v=1">
+  <script defer src="/js/home-2027.js?v=1"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -45,125 +46,48 @@
 </head>
 <body>
 
-<header class="site-header">
-  <div class="wrap">
-    <a class="brand" href="/"><span class="mark">$</span> Calcula<b>MX</b></a>
-    <span class="data-chip">DATOS 2026</span>
-    <button class="nav-toggle" aria-label="Abrir menú" aria-controls="nav-menu" aria-expanded="false">☰</button>
-    <ul id="nav-menu">
-      <li><a href="/isr">ISR</a></li>
-      <li><a href="/aguinaldo">Aguinaldo</a></li>
-      <li><a href="/prestamos">Préstamos</a></li>
-      <li><a href="/rendimientos">Rendimientos</a></li>
-      <li><a href="/finiquito">Finiquito</a></li>
-      <li><a href="/guias">Guías</a></li>
-    </ul>
+<div class="mx-page" id="inicio">
+  <header class="mx-top mx-shell">
+    <a href="/" class="mx-brand" aria-label="Calcula MX, inicio"><svg aria-hidden="true" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#1f4634"/><path d="M8 10h10m-5-5v10M8 23h10m4-6 5 7m0-7-5 7" fill="none" stroke="#deff9f" stroke-width="1.8" stroke-linecap="round"/></svg>Calcula<small>MX</small></a>
+    <nav class="mx-nav" aria-label="Calcula MX"><a href="#herramientas">Herramientas</a><a href="/guias">Guías</a><a href="#postula">Conoce Postula <svg class="up" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10 10 2M4.5 2H10v5.5"/></svg></a></nav>
+    <a href="/sueldo-neto" class="mx-right">Calcular sueldo <svg class="up" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10 10 2M4.5 2H10v5.5"/></svg></a>
+  </header>
   </div>
-</header>
-
 <main>
-  <section class="hero wrap">
-    <div class="hero-grid">
+<div class="mx-page">
+  <div class="mx-shell">
+    <section class="mx-hero">
       <div>
-        <p class="eyebrow">Finanzas claras para México</p>
-        <h1>Entiende tu dinero.<br><em>Decide mejor.</em></h1>
-        <p class="lead">Calcula tu ISR, tu aguinaldo y la mensualidad de un préstamo con las tarifas oficiales vigentes. Gratis, sin registro y con el desglose completo.</p>
-        <div class="hero-acciones">
-          <a class="button" href="#herramientas">Ver calculadoras <span aria-hidden="true">→</span></a>
-          <a class="hero-postula" href="#postula">¿Buscas trabajo? Conoce postula <span aria-hidden="true">↓</span></a>
-        </div>
-        <p class="trust">Fuentes: <strong>SAT · DOF · LFT · CONDUSEF</strong> — datos revisados en 2026</p>
+        <p class="mx-kicker"><span class="mx-dot"></span> Finanzas personales · México</p>
+        <h1 class="mx-headline">Haz números.<br><em>Decide mejor.</em></h1>
+        <p class="mx-lead">Lo que te queda de sueldo, cuánto pagarías por un préstamo o cuánto puede crecer tu ahorro. Sin letras chiquitas: ves de dónde sale cada número.</p>
+        <div class="mx-actions"><a class="mx-button" href="#herramientas">Explorar calculadoras <span aria-hidden="true">↓</span></a><a class="mx-inline" href="/guias">Entender el cálculo <svg class="up" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10 10 2M4.5 2H10v5.5"/></svg></a></div>
+        <p class="mx-proof">Sin registro · Resultados desglosados · Fuentes a la vista</p>
       </div>
-
-      <div class="hero-calc">
-        <p class="result-caption">ISR rápido</p>
-        <label for="hero-income">Salario mensual bruto</label>
-        <div class="affix">
-          <span>$</span>
-          <input id="hero-income" type="text" inputmode="decimal" placeholder="18,500" autocomplete="off">
-          <span>MXN</span>
-        </div>
-        <div class="out">
-          <div class="n" id="hero-net">—</div>
-          <div class="lbl" id="hero-detail">Escribe tu salario mensual bruto</div>
-        </div>
-        <p class="mini-link"><a href="/isr">Cálculo completo con subsidio e IMSS →</a></p>
+      <section class="mx-instrument" aria-label="Simulador rápido">
+        <div class="mx-panel-top"><span class="mx-panel-kicker">01 / Prueba el cálculo</span><span class="mx-pill">● Datos fiscales 2026</span></div>
+        <div class="mx-segment" aria-label="Tipo de simulación"><button type="button" data-calc="salary" aria-pressed="true">Sueldo neto</button><button type="button" data-calc="save" aria-pressed="false">Rendimiento</button></div>
+        <div id="salary" class="mx-fieldrow"><label>Sueldo bruto mensual<input id="bruto" inputmode="decimal" value="25,000" autocomplete="off"></label><label>Seguridad social<select id="imss"><option value="1">Con IMSS</option><option value="0">Sin estimar IMSS</option></select></label></div>
+        <div id="save" class="mx-fieldrow" hidden><label>Saldo inicial en MXN<input id="capital" inputmode="decimal" value="10,000" autocomplete="off"></label><label>Tasa anual de ejemplo (%)<input id="tasa" inputmode="decimal" value="6,25" autocomplete="off"></label></div>
+        <div class="mx-resultbox" aria-live="polite"><p class="mx-rlabel" id="rlabel">Neto mensual estimado</p><output id="amount" class="mx-amount">—</output><div class="mx-meter" aria-hidden="true"><span id="m1"></span><span id="m2"></span></div><p id="rdetail" class="mx-rdetail">Activa JavaScript o abre el cálculo completo.</p></div>
+        <div class="mx-panel-foot"><span id="rnote">Estimación educativa, no sustituye tu recibo.</span><a id="rmore" href="/sueldo-neto">Cálculo completo <svg class="up" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10 10 2M4.5 2H10v5.5"/></svg></a></div>
+      </section>
+    </section>
+    <div class="mx-band" aria-label="Principios de Calcula"><div><b>01</b> La cifra primero</div><div><b>02</b> El desglose siempre</div><div><b>03</b> Tarifas con año y fuente</div></div>
+    <section id="herramientas" class="mx-section">
+      <p class="mx-kicker">Elige lo que quieres resolver</p><h2>Una pregunta, una herramienta.</h2>
+      <div class="mx-cards">
+        <a class="mx-card" href="/sueldo-neto"><p class="mx-num">01 / NÓMINA <span aria-hidden="true"><svg class="up" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10 10 2M4.5 2H10v5.5"/></svg></span></p><h3>¿Cuánto me queda?</h3><p>Desglosa ISR, subsidio e IMSS en tu sueldo.</p></a>
+        <a class="mx-card" href="/aguinaldo"><p class="mx-num">02 / PRESTACIONES <span aria-hidden="true"><svg class="up" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10 10 2M4.5 2H10v5.5"/></svg></span></p><h3>¿Cuánto me toca?</h3><p>Estima tu aguinaldo con tus fechas y días de trabajo.</p></a>
+        <a class="mx-card" href="/rendimientos"><p class="mx-num">03 / AHORRO <span aria-hidden="true"><svg class="up" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10 10 2M4.5 2H10v5.5"/></svg></span></p><h3>¿Dónde crece más?</h3><p>Compara tasas, plazos y condiciones de ahorro.</p></a>
+        <a class="mx-card" href="/prestamos"><p class="mx-num">04 / CRÉDITO <span aria-hidden="true"><svg class="up" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10 10 2M4.5 2H10v5.5"/></svg></span></p><h3>¿Qué tan caro es?</h3><p>Compara pagos mensuales, plazos y costo del préstamo.</p></a>
+        <a class="mx-card" href="/finiquito"><p class="mx-num">05 / LABORAL <span aria-hidden="true"><svg class="up" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10 10 2M4.5 2H10v5.5"/></svg></span></p><h3>¿Y si cambio de trabajo?</h3><p>Desglosa tu finiquito y simula la liquidación si aplica.</p></a>
+        <a class="mx-card" href="/declaracion-anual"><p class="mx-num">06 / IMPUESTOS <span aria-hidden="true"><svg class="up" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10 10 2M4.5 2H10v5.5"/></svg></span></p><h3>¿A favor o a cargo?</h3><p>Estima el saldo de tu declaración anual.</p></a>
       </div>
-    </div>
-  </section>
-
-  <section class="section wrap" id="herramientas">
-    <div class="section-head">
-      <h2>¿Qué necesitas resolver hoy?</h2>
-      <p>Elige una calculadora. Los resultados son estimaciones educativas, con el desglose a la vista y la fuente citada.</p>
-    </div>
-    <div class="tool-grid">
-      <a class="tool-card" href="/sueldo-neto">
-        <div class="tool-icon c" aria-hidden="true">↔</div>
-        <p class="tag">Nómina</p>
-        <h3>De sueldo bruto a neto</h3>
-        <p>Si recibiste una oferta o quieres revisar tu nómina, estima cuánto te depositarían después de ISR e IMSS.</p>
-        <p class="go">Calcular sueldo neto →</p>
-      </a>
-      <a class="tool-card" href="/isr">
-        <div class="tool-icon g">▦</div>
-        <p class="tag">Nómina</p>
-        <h3>Calculadora de ISR</h3>
-        <p>Retención mensual, quincenal o anual, con subsidio para el empleo e IMSS para conocer tu salario neto.</p>
-        <p class="go">Calcular ISR →</p>
-      </a>
-      <a class="tool-card" href="/aguinaldo">
-        <div class="tool-icon y">✳</div>
-        <p class="tag">Prestaciones</p>
-        <h3>Calculadora de aguinaldo</h3>
-        <p>Si entraste a mitad de año, calcula tus días por fecha y compara tu aguinaldo proporcional con el de un año completo.</p>
-        <p class="go">Calcular aguinaldo →</p>
-      </a>
-      <a class="tool-card" href="/prestamos">
-        <div class="tool-icon c">⌁</div>
-        <p class="tag">Créditos</p>
-        <h3>Simulador de préstamo</h3>
-        <p>Compara plazos para ver cuánto cambia la mensualidad y cuánto terminas pagando por el mismo préstamo.</p>
-        <p class="go">Simular préstamo →</p>
-      </a>
-      <a class="tool-card" href="/finiquito">
-        <div class="tool-icon g">▤</div>
-        <p class="tag">Laboral</p>
-        <h3>Calculadora de finiquito</h3>
-        <p>Aguinaldo y vacaciones proporcionales, prima vacacional y, si aplica, prima de antigüedad e indemnización.</p>
-        <p class="go">Calcular finiquito →</p>
-      </a>
-      <a class="tool-card" href="/declaracion-anual">
-        <div class="tool-icon y">◈</div>
-        <p class="tag">Declaración</p>
-        <h3>Declaración anual</h3>
-        <p>Deducciones personales (médicos, colegiaturas, donativos, retiro) y si te resulta saldo a favor o a cargo.</p>
-        <p class="go">Calcular declaración →</p>
-      </a>
-      <a class="tool-card" href="/resico">
-        <div class="tool-icon c">✦</div>
-        <p class="tag">Honorarios</p>
-        <h3>Calculadora RESICO</h3>
-        <p>ISR mensual con tasa fija para honorarios y servicios profesionales, con retención de clientes e IVA.</p>
-        <p class="go">Calcular RESICO →</p>
-      </a>
-      <a class="tool-card" href="/infonavit">
-        <div class="tool-icon g">⌂</div>
-        <p class="tag">Vivienda</p>
-        <h3>Simulador Infonavit</h3>
-        <p>Mensualidad, tabla de amortización y cuánto adelantas tu crédito con la aportación patronal.</p>
-        <p class="go">Simular crédito →</p>
-      </a>
-      <a class="tool-card" href="/rendimientos">
-        <div class="tool-icon y">↗</div>
-        <p class="tag">Ahorro · Nuevo</p>
-        <h3>Calculadora de rendimientos</h3>
-        <p>Cuánto ganas al mes en CETES, Nu, Mercado Pago y otras apps, con la retención de ISR. Compáralas todas.</p>
-        <p class="go">Calcular rendimiento →</p>
-      </a>
-    </div>
-  </section>
-
+      <div class="mx-actions"><a class="mx-inline" href="/isr">ISR por periodo <svg class="up" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10 10 2M4.5 2H10v5.5"/></svg></a><a class="mx-inline" href="/resico">RESICO <svg class="up" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10 10 2M4.5 2H10v5.5"/></svg></a><a class="mx-inline" href="/infonavit">Infonavit <svg class="up" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10 10 2M4.5 2H10v5.5"/></svg></a><a class="mx-inline" href="https://dof.gob.mx/nota_detalle_popup.php?codigo=5777219">Fuente fiscal 2026 <svg class="up" aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10 10 2M4.5 2H10v5.5"/></svg></a></div>
+    </section>
+  </div>
+</div>
 
   <section class="banda-postula" id="postula" aria-labelledby="titulo-postula">
     <div class="wrap banda-grid">
