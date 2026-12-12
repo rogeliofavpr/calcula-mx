@@ -88,7 +88,7 @@ Dos formas de mostrar anuncios, no son excluyentes:
 Edita **`js/tax-data.js`** y verifica contra el DOF:
 
 - `anioVigente` y `revisado`
-- `tarifaMensual`, `tarifaQuincenal` (Anexo 8 RMF / art. 96 LISR). La anual se calcula sola (× 12).
+- `tarifaMensual`, `tarifaQuincenal` (Anexo 8 RMF / art. 96 LISR). `tarifaAnual` se toma directamente de la sección C.II del Anexo 8 de la RMF 2026 (DOF 28/12/2025).
 - `umaDiaria`, `umaMensual`, `umaAnual` (INEGI, vigente 1 de febrero)
 - `salarioMinimoDiario`, `salarioMinimoZLFN` (CONASAMI, vigente 1 de enero)
 - `subsidioEmpleo` (decreto vigente)

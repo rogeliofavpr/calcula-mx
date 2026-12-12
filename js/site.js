@@ -95,9 +95,23 @@
     pct: function (n, d) { return this.num(n, d == null ? 2 : d) + ' %'; },
     parse: function (v) {
       if (typeof v !== 'string') v = String(v == null ? '' : v);
-      v = v.replace(/[^0-9.,-]/g, '').replace(/,/g, '');
+      v = v.replace(/[^0-9.,-]/g, '');
+      /* Conserva el formato es-MX (12,000 y 12,000.50); admite coma
+         decimal cuando no corresponde a un grupo de miles. */
+      if (/^-?(?:[0-9]+|[0-9]{1,3}(?:\.[0-9]{3})+),[0-9]{1,2}$/.test(v)) {
+        v = v.replace(/\./g, '').replace(',', '.');
+      } else {
+        v = v.replace(/,/g, '');
+      }
       var f = parseFloat(v);
       return isFinite(f) ? f : 0;
+    },
+    parseTasa: function (v) {
+      /* Las tasas manuales no usan separador de miles: 6,250 = 6.250 %. */
+      var texto = String(v == null ? '' : v).trim().replace(/\s*%$/, '');
+      if (!/^(?:[0-9]+(?:[.,][0-9]+)?|[.,][0-9]+)$/.test(texto)) return NaN;
+      var tasa = Number(texto.replace(',', '.'));
+      return isFinite(tasa) ? tasa : NaN;
     },
     /* Rastrea un cálculo en GA4 si está disponible. */
     track: function (name, params) {

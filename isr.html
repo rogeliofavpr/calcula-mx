@@ -20,8 +20,8 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css?v=2">
   <link rel="stylesheet" href="/ads.css?v=2">
-  <script defer src="/js/tax-data.js?v=2"></script>
-  <script defer src="/js/site.js?v=2"></script>
+  <script defer src="/js/tax-data.js?v=3"></script>
+  <script defer src="/js/site.js?v=3"></script>
   <script defer src="/js/calc-isr.js?v=2"></script>
   <script type="application/ld+json">
   {
@@ -115,7 +115,7 @@
     <div class="how">
       <h2>Cómo calculamos esto</h2>
       <ul>
-        <li>Ubicamos tu salario en la tarifa del <strong>artículo 96</strong> (mensual/quincenal) o <strong>152</strong> (anual) de la Ley del ISR, ejercicio 2026.</li>
+        <li>Ubicamos tu salario en la tarifa del <strong>artículo 96</strong> (mensual/quincenal) o <strong>152</strong> (anual) de la Ley del ISR, ejercicio 2026. Para el periodo anual usamos la tabla publicada en el <a href="https://dof.gob.mx/nota_detalle_popup.php?codigo=5777219">Anexo 8 de la RMF 2026, sección C.II</a>.</li>
         <li>ISR = cuota fija + (salario − límite inferior) × porcentaje sobre el excedente.</li>
         <li>Restamos el <strong>subsidio para el empleo</strong> (2026: hasta $535.65 mensuales) si tu ingreso no rebasa $11,492.66.</li>
         <li>El IMSS es una estimación con SBC = salario × 1.0493, el factor mínimo con 12 días de vacaciones y las cuotas obrero vigentes; no incluye Infonavit ni pensión alimenticia.</li>
@@ -156,7 +156,7 @@
     </details>
     <details class="faq">
       <summary>¿Incluye deducciones personales?</summary>
-      <p>Todavía no. Esta versión calcula la retención sobre el ingreso gravable. Estamos preparando una calculadora de declaración anual con deducciones (gastos médicos, colegiaturas, intereses hipotecarios, aportaciones al retiro).</p>
+      <p>Esta herramienta estima el ISR sobre el ingreso gravable antes de deducciones personales. Para incluirlas, usa la <a href="/declaracion-anual">calculadora de declaración anual</a>.</p>
     </details>
 
     <p class="mt"><a href="/guias/como-se-calcula-el-isr">Guía completa: cómo se calcula el ISR paso a paso →</a></p>

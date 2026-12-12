@@ -20,9 +20,9 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css?v=2">
   <link rel="stylesheet" href="/ads.css?v=2">
-  <script defer src="/js/tax-data.js?v=2"></script>
-  <script defer src="/js/site.js?v=2"></script>
-  <script defer src="/js/calc-finiquito.js?v=2"></script>
+  <script defer src="/js/tax-data.js?v=3"></script>
+  <script defer src="/js/site.js?v=3"></script>
+  <script defer src="/js/calc-finiquito.js?v=3"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -50,7 +50,7 @@
     "@context": "https://schema.org",
     "@type": "FAQPage",
     "mainEntity": [
-      { "@type": "Question", "name": "¿Qué diferencia hay entre finiquito y liquidación?", "acceptedAnswer": { "@type": "Answer", "text": "El finiquito (aguinaldo y vacaciones proporcionales, prima vacacional) se paga siempre, sin importar por qué terminó la relación laboral. La liquidación (indemnización de 3 meses, 20 días por año) solo se paga cuando hay despido injustificado. La prima de antigüedad se paga en casi todos los casos, salvo renuncia con menos de 15 años de antigüedad." } },
+      { "@type": "Question", "name": "¿Qué diferencia hay entre finiquito y liquidación?", "acceptedAnswer": { "@type": "Answer", "text": "El finiquito cubre lo ya devengado, como aguinaldo y vacaciones proporcionales y prima vacacional. La liquidación puede incluir tres meses de salario por despido injustificado. Los 20 días por año no se suman automáticamente: para contratos por tiempo indeterminado, son un concepto adicional en supuestos específicos de la Ley Federal del Trabajo o si se pactan en un convenio." } },
       { "@type": "Question", "name": "¿Si renuncio tengo derecho a algo?", "acceptedAnswer": { "@type": "Answer", "text": "Sí: siempre te corresponde el finiquito (aguinaldo y vacaciones proporcionales, prima vacacional). La prima de antigüedad solo aplica en renuncia si tienes 15 años o más de servicio. No hay indemnización de 3 meses ni 20 días por año en una renuncia voluntaria." } },
       { "@type": "Question", "name": "¿El finiquito paga impuestos?", "acceptedAnswer": { "@type": "Answer", "text": "El aguinaldo está exento hasta 30 UMA; la prima de antigüedad y las indemnizaciones están exentas hasta 90 UMA por cada año de servicio. El excedente de esos montos sí causa ISR." } }
     ]
@@ -108,6 +108,13 @@
             <option value="otro">Despido justificado / término de contrato / mutuo acuerdo</option>
           </select>
         </div>
+        <div class="field field-check" id="fini-20-opcion" hidden>
+          <input type="checkbox" id="fini-20-dias" aria-describedby="fini-20-nota" disabled>
+          <div>
+            <label for="fini-20-dias">Simular 20 días de salario por año</label>
+            <p id="fini-20-nota" class="detalle">No se suman automáticamente. Marca esta opción solo para comparar el escenario en que sí apliquen a un contrato por tiempo indeterminado.</p>
+          </div>
+        </div>
         <div class="field">
           <label for="fini-dias-aguinaldo">Días de aguinaldo de tu contrato <span class="hint">— mínimo de ley: 15</span></label>
           <input type="number" id="fini-dias-aguinaldo" value="15" min="1" max="90" step="1">
@@ -119,7 +126,7 @@
         <button class="button block" type="submit">Calcular finiquito <span aria-hidden="true">→</span></button>
       </form>
 
-      <div class="result" id="fini-result">
+      <div class="result" id="fini-result" aria-live="polite">
         <p class="result-empty">Completa tus datos y presiona <strong>Calcular finiquito</strong>.</p>
       </div>
     </div>
@@ -131,7 +138,8 @@
         <li><strong>Vacaciones:</strong> según la tabla vigente del art. 76 LFT (reforma de "vacaciones dignas" 2023) según tus años de antigüedad, prorateadas por el tiempo transcurrido desde tu último aniversario laboral, menos lo ya disfrutado.</li>
         <li><strong>Prima vacacional:</strong> 25% del valor de esas vacaciones (art. 80 LFT).</li>
         <li><strong>Prima de antigüedad</strong> (art. 162 LFT): 12 días de salario por año, con el salario topado a 2 veces el salario mínimo diario. Aplica siempre que no sea una renuncia con menos de 15 años de antigüedad.</li>
-        <li><strong>Indemnización por despido injustificado</strong> (arts. 48 y 50-II LFT): 90 días de salario + 20 días por cada año de servicio. Solo si el motivo es despido injustificado y el contrato es por tiempo indeterminado.</li>
+        <li><strong>Indemnización constitucional:</strong> en el escenario de despido injustificado estimamos tres meses de salario (art. 48 LFT).</li>
+        <li><strong>20 días de salario por año:</strong> no se agregan en el cálculo inicial. El simulador permite incluirlos en un escenario aparte, para contratos por tiempo indeterminado, cuando correspondan (por ejemplo, en los supuestos de los arts. 49 y 50, fr. II, <a href="https://www.diputados.gob.mx/LeyesBiblio/pdf/LFT.pdf">Ley Federal del Trabajo</a>) o si se pactan en un convenio.</li>
       </ul>
     </div>
   </div>
@@ -148,7 +156,7 @@
 
   <section class="prose">
     <h2>Finiquito vs. liquidación: no son lo mismo</h2>
-    <p>El <strong>finiquito</strong> se paga siempre que termina una relación laboral, sin importar el motivo: incluye lo que ya generaste y no te han pagado (aguinaldo y vacaciones proporcionales, prima vacacional). La <strong>liquidación</strong> es un pago adicional que solo corresponde cuando el despido es <strong>injustificado</strong>: 3 meses de salario más 20 días por cada año trabajado.</p>
+    <p>El finiquito cubre lo ya devengado, como aguinaldo y vacaciones proporcionales y prima vacacional. La liquidación puede incluir tres meses de salario por despido injustificado. Los 20 días por año no se suman automáticamente: para contratos por tiempo indeterminado, son un concepto adicional en supuestos específicos de la Ley Federal del Trabajo o si se pactan en un convenio.</p>
     <p>La <strong>prima de antigüedad</strong> está en un punto intermedio: se paga en casi cualquier salida (renuncia, despido justificado o injustificado, término de contrato), excepto si renuncias voluntariamente con menos de 15 años de antigüedad.</p>
 
     <h2>Preguntas frecuentes</h2>
@@ -158,7 +166,7 @@
     </details>
     <details class="faq">
       <summary>¿Qué pasa si mi contrato es por tiempo u obra determinada?</summary>
-      <p>El cálculo de los 20 días por año (art. 50-II) es para contratos por tiempo indeterminado. En contratos por tiempo u obra determinada la indemnización por despido injustificado se calcula distinto (por ejemplo, los salarios que faltaren del contrato, con tope de un año). Esta calculadora no cubre ese caso específico: consulta a un abogado laboral.</p>
+      <p>El escenario de 20 días por año del simulador es para contratos por tiempo indeterminado (art. 50, fr. II). Los contratos por tiempo u obra determinada pueden tener reglas de indemnización distintas; esta herramienta no las calcula.</p>
     </details>
     <details class="faq">
       <summary>¿El finiquito paga impuestos?</summary>
