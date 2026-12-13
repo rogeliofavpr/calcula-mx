@@ -6,6 +6,7 @@
   var buttons = Array.from(document.querySelectorAll('[data-calc]'));
   if (!buttons.length || !fmt || !fiscal) return;
   var modo = 'salary';
+  var clave = 'calculamx:sueldo-portada:v1';
 
   function importe(id) {
     var v = byId(id).value.trim();
@@ -25,6 +26,7 @@
       ? 'Estimación mensual con datos fiscales ' + window.DATOS_FISCALES.anioVigente + '.'
       : 'Ejemplo simple: sin impuestos ni reinversión.';
     byId('rmore').href = sueldo ? '/sueldo-neto' : '/rendimientos';
+    byId('rmore-label').textContent = sueldo ? 'Cálculo completo' : 'Abrir simulador de rendimientos';
     if (!(total > 0 && total <= 1e8 && tasa >= 0 && tasa <= 100)) {
       byId('amount').textContent = '—';
       byId('rdetail').textContent = sueldo
@@ -57,5 +59,23 @@
   buttons.forEach(function (b) { b.addEventListener('click', function () { elegir(b.dataset.calc); }); });
   ['bruto', 'capital', 'tasa'].forEach(function (id) { byId(id).addEventListener('input', render); });
   byId('imss').addEventListener('change', render);
+  byId('rmore').addEventListener('click', function (event) {
+    // Solo en una navegación normal en la misma pestaña.
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+        event.ctrlKey || event.shiftKey || event.altKey) return;
+    try {
+      sessionStorage.removeItem(clave);
+      if (modo !== 'salary') return;
+      var bruto = importe('bruto');
+      if (!(bruto > 0 && bruto <= 1e8)) return;
+      sessionStorage.setItem(clave, JSON.stringify({
+        bruto: bruto,
+        imss: byId('imss').value === '1',
+        creado: Date.now()
+      }));
+    } catch (_) {
+      // Sin almacenamiento, el recurso sigue abriendo normalmente.
+    }
+  });
   render();
 })();

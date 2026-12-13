@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="/ads.css?v=2">
   <script defer src="/js/tax-data.js?v=3"></script>
   <script defer src="/js/site.js?v=3"></script>
+  <script defer src="/js/prefill-sueldo.js?v=1"></script>
   <script defer src="/js/calc-isr.js?v=2"></script>
   <script type="application/ld+json">
   {
@@ -104,6 +105,7 @@
     <h2>Calculadora para tu sueldo exacto</h2>
     <div class="calc-grid">
       <form class="panel" id="isr-form">
+        <p id="sueldo-desde-portada" class="result-note" hidden>Trajimos los datos de la portada. Revísalos y pulsa Calcular.</p>
         <h2>Tus datos</h2>
         <div class="field">
           <label for="isr-income">Salario bruto</label>
