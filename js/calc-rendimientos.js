@@ -34,8 +34,6 @@
     grupos[o.grupo].appendChild(new Option(o.nombre, o.id));
   });
   selDonde.appendChild(new Option('Otra tasa (escríbela tú)', PERSONALIZADA));
-  document.querySelectorAll('[data-tasas-revisado]').forEach(function (el) { el.textContent = T.revisado; });
-  document.querySelectorAll('[data-subasta-cetes]').forEach(function (el) { el.textContent = T.subastaCetes; });
 
   function textoTramos(o) {
     if (o.tramos.length === 1) return fmt.pct(o.tramos[0].tasa) + ' anual';
@@ -162,7 +160,7 @@
       '<p class="result-note">Rinde ' + fmt.pct(anual * 100) + ' neto al año' +
       (p.inicial > 0 ? '; descontando inflación, ' + fmt.pct(real * 100) + ' real' : '') + '. ' +
       'Liquidez: ' + esc(o.liquidez) + '. Protección: ' + esc(o.proteccion) + '. ' + esc(o.condicion) +
-      ' Tasas de referencia al ' + T.revisado + '; confírmalas en la app antes de invertir. Estimación educativa, no es recomendación de inversión.</p>';
+      ' Tasa de referencia; confirma las condiciones antes de invertir. Estimación educativa, no es recomendación de inversión.</p>';
 
     pintarComparativo(p, o.id);
     out.dataset.done = '1';
@@ -194,7 +192,7 @@
           '<td>' + esc(o.proteccion) + '</td></tr>';
       }).join('') +
       '</tbody></table></div>' +
-      '<p class="result-note">Tasas de referencia al ' + T.revisado + ' (CETES: subasta del ' + T.subastaCetes + '). ' +
+      '<p class="result-note">Las tasas de CETES muestran la fecha de su propia subasta. ' +
       'Cambian seguido y varias dependen de condiciones (compras al mes, membresías o topes de saldo). ' +
       'Toca el nombre de una opción para verla arriba.</p>';
   }
