@@ -16,27 +16,25 @@
    ========================================================================= */
 
 const TASAS_INVERSION = {
-  revisado: '11 de diciembre de 2026',
-  subastaCetes: '8 de diciembre de 2026',
   inflacionEsperada: 4.0, /* % anual; implícita en la GAT real que publica Nu */
 
   opciones: [
     { id: 'cetes28', grupo: 'CETES (Gobierno de México)', nombre: 'CETES 28 días', tipo: 'plazo', plazoDias: 28, base: 360,
-      tramos: [{ tasa: 6.20 }],
+      tramos: [{ tasa: 6.35 }],
       liquidez: 'Cada 28 días', proteccion: 'Gobierno Federal',
-      condicion: 'En cetesdirecto.com desde $100. Al vencer se reinvierte.' },
+      condicion: 'Subasta del 22 de diciembre de 2026, plazo efectivo de 28 días. En cetesdirecto.com desde $100. Al vencer se reinvierte.' },
     { id: 'cetes91', grupo: 'CETES (Gobierno de México)', nombre: 'CETES 91 días', tipo: 'plazo', plazoDias: 91, base: 360,
-      tramos: [{ tasa: 6.45 }],
+      tramos: [{ tasa: 6.47 }],
       liquidez: 'Cada 91 días', proteccion: 'Gobierno Federal',
-      condicion: 'En cetesdirecto.com desde $100.' },
+      condicion: 'Subasta del 15 de diciembre de 2026, plazo efectivo de 91 días. En cetesdirecto.com desde $100.' },
     { id: 'cetes182', grupo: 'CETES (Gobierno de México)', nombre: 'CETES 182 días', tipo: 'plazo', plazoDias: 182, base: 360,
-      tramos: [{ tasa: 6.67 }],
+      tramos: [{ tasa: 6.70 }],
       liquidez: 'Cada 182 días', proteccion: 'Gobierno Federal',
-      condicion: 'En cetesdirecto.com desde $100.' },
+      condicion: 'Subasta del 22 de diciembre de 2026, plazo efectivo de 182 días. En cetesdirecto.com desde $100.' },
     { id: 'cetes364', grupo: 'CETES (Gobierno de México)', nombre: 'CETES 364 días', tipo: 'plazo', plazoDias: 364, base: 360,
       tramos: [{ tasa: 6.88 }],
       liquidez: 'Cada 364 días', proteccion: 'Gobierno Federal',
-      condicion: 'En cetesdirecto.com desde $100. La tasa de subasta es una referencia, no una cotización futura.' },
+      condicion: 'Subasta del 8 de diciembre de 2026, plazo efectivo de 364 días. En cetesdirecto.com desde $100. La tasa de subasta es una referencia, no una cotización futura.' },
 
     { id: 'nu247', grupo: 'Nu', nombre: 'Nu · Cajita 24/7', tipo: 'vista', base: 365,
       tramos: [{ tasa: 6.25 }],
