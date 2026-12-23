@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/ads.css?v=2">
   <script defer src="/js/tax-data.js?v=3"></script>
   <script defer src="/js/site.js?v=3"></script>
-  <script defer src="/js/calc-aguinaldo.js?v=3"></script>
+  <script defer src="/js/calc-aguinaldo.js?v=4"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -129,7 +129,7 @@
         <li><strong>Aguinaldo = salario diario × días de aguinaldo × (días trabajados ÷ 365)</strong>.</li>
         <li>Salario diario = sueldo mensual ÷ 30.</li>
         <li>Parte exenta = 30 × UMA diaria (2026: $117.31), según el artículo 93 de la Ley del ISR.</li>
-        <li>El ISR de la parte gravada se calcula con el método del <strong>artículo 174 del Reglamento de la LISR</strong>: tasa efectiva incremental sobre tu sueldo mensual.</li>
+        <li>Para estimar el ISR usamos el <a href="https://wwwmat.sat.gob.mx/articulo/46306/articulo-174">método opcional del artículo 174 del Reglamento de la LISR</a>: multiplicamos el aguinaldo gravado por 30.4 y lo dividimos entre 365. Calculamos cuánto ISR añade ese equivalente a tu sueldo ordinario y aplicamos la tasa resultante a todo el aguinaldo gravado. La estimación no incluye el subsidio para el empleo.</li>
       </ul>
     </div>
   </div>
