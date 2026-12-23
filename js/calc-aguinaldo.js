@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var $ = function (s) { return document.querySelector(s); };
-  var D = window.DATOS_FISCALES, F = window.FISCAL, fmt = window.CalculaMX;
+  var D = window.DATOS_FISCALES, fmt = window.CalculaMX;
 
   var form = $('#agui-form');
   if (!form) return;
@@ -42,15 +42,32 @@
     if (fmt.parse($('#agui-sueldo').value) > 0) calcular();
   }
 
+  // El equivalente mensual puede quedar entre dos centavos de la tarifa.
+  // Elegimos el tramo por su límite inferior sin redondear la base.
+  function isrMensual(base) {
+    var tarifa = D.tarifaMensual;
+    for (var i = tarifa.length - 1; i >= 0; i--) {
+      var tramo = tarifa[i];
+      if (base >= tramo[0]) return tramo[2] + (base - tramo[0]) * tramo[3] / 100;
+    }
+    return 0;
+  }
+
   function estimar(sueldoMensual, dias, trabajados) {
     var salarioDiario = sueldoMensual / 30;
     var diasPagar = dias * (trabajados / diasAnio);
     var bruto = salarioDiario * diasPagar;
     var exento = Math.min(bruto, D.diasExentosAguinaldo * D.umaDiaria);
     var gravado = Math.max(0, bruto - exento);
-    var extra = F.isrPagoExtraordinario(sueldoMensual, gravado);
+    // Art. 174 RLISR: la tasa del equivalente mensual se aplica a todo
+    // el aguinaldo gravado. Esta estimación no incluye subsidio.
+    var equivalenteMensual = gravado * 30.4 / 365;
+    var tasa = equivalenteMensual > 0
+      ? Math.max(0, isrMensual(sueldoMensual + equivalenteMensual) - isrMensual(sueldoMensual)) / equivalenteMensual
+      : 0;
+    var isr = gravado * tasa;
     return { salarioDiario: salarioDiario, diasPagar: diasPagar, bruto: bruto, exento: exento,
-      gravado: gravado, tasa: extra.tasa, isr: extra.isr, neto: bruto - extra.isr };
+      gravado: gravado, tasa: tasa, isr: isr, neto: bruto - isr };
   }
 
   function calcular(e) {
@@ -87,7 +104,7 @@
       '<table class="breakdown"><tbody>' + rows + '</tbody></table>' +
       '<p class="result-note">La ley obliga a pagar mínimo ' + D.diasAguinaldoLey +
       ' días de salario antes del 20 de diciembre (LFT art. 87). Exención con UMA ' +
-      D.anioVigente + ' de ' + fmt.mxn(D.umaDiaria) + ' e ISR por el método del art. 174 RLISR. Estimación educativa.</p>';
+      D.anioVigente + ' de ' + fmt.mxn(D.umaDiaria) + ' e ISR estimado por el método opcional del art. 174 RLISR, sin subsidio para el empleo.</p>';
 
     comparacion.hidden = trabajados === diasAnio;
     if (!comparacion.hidden) {
