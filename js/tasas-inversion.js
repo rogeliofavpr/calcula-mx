@@ -20,13 +20,13 @@ const TASAS_INVERSION = {
 
   opciones: [
     { id: 'cetes28', grupo: 'CETES (Gobierno de México)', nombre: 'CETES 28 días', tipo: 'plazo', plazoDias: 28, base: 360,
-      tramos: [{ tasa: 6.35 }],
+      tramos: [{ tasa: 6.50 }],
       liquidez: 'Cada 28 días', proteccion: 'Gobierno Federal',
-      condicion: 'Subasta del 22 de diciembre de 2026, plazo efectivo de 28 días. En cetesdirecto.com desde $100. Al vencer se reinvierte.' },
+      condicion: 'Subasta del 29 de diciembre de 2026, plazo efectivo de 28 días. En cetesdirecto.com desde $100. Al vencer se reinvierte.' },
     { id: 'cetes91', grupo: 'CETES (Gobierno de México)', nombre: 'CETES 91 días', tipo: 'plazo', plazoDias: 91, base: 360,
-      tramos: [{ tasa: 6.47 }],
+      tramos: [{ tasa: 6.56 }],
       liquidez: 'Cada 91 días', proteccion: 'Gobierno Federal',
-      condicion: 'Subasta del 15 de diciembre de 2026, plazo efectivo de 91 días. En cetesdirecto.com desde $100.' },
+      condicion: 'Subasta del 29 de diciembre de 2026, plazo efectivo de 91 días. En cetesdirecto.com desde $100.' },
     { id: 'cetes182', grupo: 'CETES (Gobierno de México)', nombre: 'CETES 182 días', tipo: 'plazo', plazoDias: 182, base: 360,
       tramos: [{ tasa: 6.70 }],
       liquidez: 'Cada 182 días', proteccion: 'Gobierno Federal',
