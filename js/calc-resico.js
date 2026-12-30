@@ -23,7 +23,16 @@
       return;
     }
 
+    ingreso = Math.round(ingreso * 100) / 100;
     var tasa = F.resicoTasa(ingreso);
+    if (tasa === null) {
+      out.innerHTML = '<p class="result-empty">El ingreso no está cubierto por la tabla mensual RESICO ' + D.anioVigente + '. Verifica si te corresponde RESICO y cómo calcular el ISR con el SAT.</p>';
+      return;
+    }
+    if (ingreso <= 0) {
+      out.innerHTML = '<p class="result-empty">Ingresa cuánto cobraste este mes para calcular.</p>';
+      return;
+    }
     var isrCausado = ingreso * (tasa / 100);
     var retencionCliente = facturaAMoral ? ingreso * D.resicoRetencionISR : 0;
     var isrPagar = Math.max(0, isrCausado - retencionCliente);

@@ -178,9 +178,9 @@ const FISCAL = {
   /* ISR conforme a una tarifa ([li, ls, cuota, pct]). */
   isr(base, tarifa) {
     if (!Number.isFinite(base) || !(base > 0)) return 0;
-    /* La tarifa anual fija tramos al centavo. Normalizamos su base para
-       que una deducción con fracciones de centavo no quede entre tramos. */
-    if (tarifa === DATOS_FISCALES.tarifaAnual) base = Math.round(base * 100) / 100;
+    /* Las tarifas fijan tramos al centavo. Normalizamos la base de todos
+       los periodos antes de elegir el tramo. */
+    base = Math.round(base * 100) / 100;
     for (let i = 0; i < tarifa.length; i++) {
       const r = tarifa[i];
       if (base >= r[0] && base <= r[1]) {
@@ -200,6 +200,8 @@ const FISCAL = {
   /* Subsidio para el empleo del periodo (sólo mensual/quincenal). */
   subsidio(baseGravable, periodo) {
     const s = DATOS_FISCALES.subsidioEmpleo;
+    if (!Number.isFinite(baseGravable) || baseGravable < 0) return 0;
+    baseGravable = Math.round(baseGravable * 100) / 100;
     if (periodo === 'mensual' && baseGravable <= s.ingresoTopeMensual) {
       return s.montoMensual;
     }
@@ -269,12 +271,14 @@ const FISCAL = {
   /* Tasa de ISR RESICO aplicable a un ingreso MENSUAL (fija, no marginal:
      se aplica al 100% del ingreso, no solo al excedente del renglón). */
   resicoTasa(ingresoMensual) {
-    if (!(ingresoMensual > 0)) return 0;
+    if (!Number.isFinite(ingresoMensual) || ingresoMensual < 0) return null;
+    ingresoMensual = Math.round(ingresoMensual * 100) / 100;
+    if (ingresoMensual === 0) return 0;
     const tabla = DATOS_FISCALES.resicoMensual;
     for (let i = 0; i < tabla.length; i++) {
       if (ingresoMensual >= tabla[i][0] && ingresoMensual <= tabla[i][1]) return tabla[i][2];
     }
-    return tabla[tabla.length - 1][2]; /* por si rebasa el tope (ya no debería estar en RESICO) */
+    return null; /* No hay tasa en la tabla; no infiere elegibilidad fiscal. */
   }
 };
 
