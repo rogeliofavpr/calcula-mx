@@ -5,13 +5,13 @@
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6755325201030636"
      crossorigin="anonymous"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Calculadora de finiquito y liquidación 2026 en México | CalculaMX</title>
+  <title>Calculadora de finiquito y liquidación 2026 y 2027 en México | CalculaMX</title>
   <meta name="description" content="Calcula tu finiquito: aguinaldo y vacaciones proporcionales, prima vacacional y, si aplica, prima de antigüedad e indemnización por despido injustificado. Con fechas exactas.">
   <link rel="canonical" href="https://www.calculamx.net/finiquito">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="CalculaMX">
-  <meta property="og:title" content="Calculadora de finiquito y liquidación 2026">
+  <meta property="og:title" content="Calculadora de finiquito y liquidación 2026 y 2027">
   <meta property="og:description" content="Aguinaldo y vacaciones proporcionales, prima de antigüedad e indemnización si aplica.">
   <meta property="og:url" content="https://www.calculamx.net/finiquito">
   <meta property="og:image" content="https://www.calculamx.net/og-image.png">
@@ -62,7 +62,7 @@
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="/"><span class="mark">$</span> Calcula<b>MX</b></a>
-    <span class="data-chip">DATOS 2026</span>
+    <span class="data-chip">2026 · 2027 BRUTO</span>
     <button class="nav-toggle" aria-label="Abrir menú" aria-controls="nav-menu" aria-expanded="false">☰</button>
     <ul id="nav-menu">
       <li><a href="/isr">ISR</a></li>
@@ -98,7 +98,13 @@
         </div>
         <div class="field">
           <label for="fini-salida">Fecha de salida (último día trabajado)</label>
-          <input type="date" id="fini-salida">
+          <input type="date" id="fini-salida" min="2026-01-01" max="2027-12-31">
+          <p class="detalle">Para 2027 se muestra el bruto estimado; el ISR y neto quedan pendientes de verificar las tarifas oficiales y la UMA aplicable.</p>
+        </div>
+        <div class="field">
+          <label for="fini-zona">Zona del lugar de trabajo al separarte</label>
+          <select id="fini-zona"><option value="general">Zona general</option><option value="frontera">Zona Libre de la Frontera Norte (municipios definidos)</option></select>
+          <p class="detalle">El tope de la prima de antigüedad depende de la fecha y zona. No calcula salarios mínimos profesionales; consulta tu municipio en la resolución <a href="https://dof.gob.mx/nota_detalle.php?codigo=5808309&amp;fecha=21/12/2026">CONASAMI 2027</a>.</p>
         </div>
         <div class="field">
           <label for="fini-motivo">Motivo de la salida</label>
@@ -170,7 +176,7 @@
     </details>
     <details class="faq">
       <summary>¿El finiquito paga impuestos?</summary>
-      <p>El aguinaldo está exento hasta 30 UMA; la prima de antigüedad y las indemnizaciones están exentas hasta 90 UMA por cada año de servicio. El excedente de esos montos sí causa ISR, que estimamos con el mismo método de tasa incremental que usa el SAT.</p>
+      <p>El aguinaldo está exento hasta 30 UMA; la prima de antigüedad y las indemnizaciones están exentas hasta 90 UMA por cada año de servicio. El excedente causa ISR, cuya estimación se muestra solamente para separaciones en 2026 con la tarifa disponible. A partir del 1 de enero de 2027 se verifica el salario mínimo por zona; el impuesto y el neto 2027 no se estiman hasta validar las referencias fiscales correspondientes.</p>
     </details>
     <details class="faq">
       <summary>¿Qué no incluye esta calculadora?</summary>

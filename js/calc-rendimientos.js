@@ -8,11 +8,13 @@
 (function () {
   'use strict';
   var $ = function (s) { return document.querySelector(s); };
-  var D = window.DATOS_FISCALES, T = window.TASAS_INVERSION, fmt = window.CalculaMX;
+  var E = window.FISCAL_EJERCICIO, T = window.TASAS_INVERSION, fmt = window.CalculaMX;
 
   var form = $('#rend-form');
   if (!form || !T) return;
   var out = $('#rend-result');
+  var ejercicio = $('#rend-ejercicio');
+  ejercicio.value = String(E.anioPredeterminado());
   var comparativo = $('#rend-comparativo');
   var selDonde = $('#rend-donde');
   var inTasa = $('#rend-tasa');
@@ -85,7 +87,7 @@
       }
       var t = porTramos(saldo, o.tramos);
       var interes = t.interes / o.base;
-      var retencion = p.retener ? t.capital * D.retencionIntereses / 365 : 0;
+      var retencion = p.retener ? t.capital * p.tasaRetencion / 365 : 0;
       bruto += interes; retenido += retencion;
       pendiente += interes - retencion;
       if (d % periodo === 0) { saldo += pendiente; pendiente = 0; }
@@ -103,7 +105,7 @@
   /* Rendimiento neto en un año sobre el monto inicial, sin aportaciones. */
   function netoAnual(o, p) {
     if (!(p.inicial > 0)) return 0;
-    var r = simular(o, { inicial: p.inicial, mensual: 0, meses: 12, retener: p.retener, inflacion: p.inflacion });
+    var r = simular(o, { inicial: p.inicial, mensual: 0, meses: 12, retener: p.retener, tasaRetencion: p.tasaRetencion, inflacion: p.inflacion });
     return r.final / p.inicial - 1;
   }
 
@@ -114,6 +116,8 @@
       mensual: fmt.parse($('#rend-mensual').value),
       meses: Math.round(fmt.parse($('#rend-meses').value)),
       retener: $('#rend-retencion').checked,
+      ejercicio: Number(ejercicio.value),
+      tasaRetencion: E.retencionIntereses(Number(ejercicio.value)),
       inflacion: fmt.parse($('#rend-inflacion').value)
     };
   }
@@ -121,6 +125,7 @@
   function calcular(e) {
     if (e) e.preventDefault();
     var p = leer();
+    $('#rend-retencion-label').textContent = 'Simular retención de ISR (' + fmt.pct(p.tasaRetencion * 100) + ' anual, escenario ' + p.ejercicio + ')';
     var o = opcionElegida();
     if (o.id === PERSONALIZADA && !Number.isFinite(o.tramos[0].tasa)) {
       inTasa.setAttribute('aria-invalid', 'true');
@@ -142,7 +147,7 @@
     var rows = '';
     rows += fila('Dinero que metes' + (p.mensual > 0 ? ' (inicial + ' + fmt.mxn(p.mensual) + ' al mes)' : ''), r.aportado);
     rows += fila('Rendimiento antes de impuestos', r.bruto);
-    if (p.retener) rows += fila('Retención de ISR (' + fmt.pct(D.retencionIntereses * 100) + ' anual sobre tu saldo)', -r.retenido);
+    if (p.retener) rows += fila('Retención de ISR (' + fmt.pct(p.tasaRetencion * 100) + ' anual, escenario ' + p.ejercicio + ')', -r.retenido);
     rows += filaFuerte('Tendrías en ' + plazoTexto(p.meses), r.final);
     rows += fila('Lo mismo, en pesos de hoy (inflación ' + fmt.pct(p.inflacion, 1) + ')', r.enPesosDeHoy);
 
@@ -160,7 +165,7 @@
       '<p class="result-note">Rinde ' + fmt.pct(anual * 100) + ' neto al año' +
       (p.inicial > 0 ? '; descontando inflación, ' + fmt.pct(real * 100) + ' real' : '') + '. ' +
       'Liquidez: ' + esc(o.liquidez) + '. Protección: ' + esc(o.proteccion) + '. ' + esc(o.condicion) +
-      ' Tasa de referencia; confirma las condiciones antes de invertir. Estimación educativa, no es recomendación de inversión.</p>';
+      ' Tasas de referencia; la retención elegida se mantiene fija como supuesto, no como retención real futura. Confirma condiciones y exenciones antes de invertir. Estimación educativa, no es recomendación de inversión.</p>';
 
     pintarComparativo(p, o.id);
     out.dataset.done = '1';
@@ -175,7 +180,7 @@
     comparativo.innerHTML =
       '<h2>Compara todas las opciones</h2>' +
       '<p>Con los mismos datos: ' + (p.inicial > 0 ? fmt.mxn(p.inicial) : '') + (p.mensual > 0 ? (p.inicial > 0 ? ' + ' : '') + fmt.mxn(p.mensual) + ' al mes' : '') +
-      ' durante ' + plazoTexto(p.meses) + (p.retener ? ', después de la retención de ISR' : ', antes de impuestos') + '. De mayor a menor.</p>' +
+      ' durante ' + plazoTexto(p.meses) + (p.retener ? ', con retención de ISR simulada (' + p.ejercicio + ')' : ', antes de impuestos') + '. De mayor a menor.</p>' +
       '<div class="table-scroll"><table class="amort rend-tabla"><thead><tr>' +
       '<th>Opción</th><th>Tasa anual</th><th>Ganas al mes</th><th>Tendrías al final</th><th>Neto al año</th><th>Liquidez</th><th>Protección</th>' +
       '</tr></thead><tbody>' +
@@ -224,6 +229,7 @@
     calcular();
     out.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
+  ejercicio.addEventListener('change', calcular);
   form.addEventListener('submit', calcular);
   form.addEventListener('input', function (e) { if (out.dataset.done && e.target !== selDonde) calcular(); });
 

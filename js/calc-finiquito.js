@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var $ = function (s) { return document.querySelector(s); };
-  var D = window.DATOS_FISCALES, F = window.FISCAL, fmt = window.CalculaMX;
+  var D = window.DATOS_FISCALES, F = window.FISCAL, E = window.FISCAL_EJERCICIO, fmt = window.CalculaMX;
 
   var form = $('#fini-form');
   if (!form) return;
@@ -53,7 +53,9 @@
 
     var sueldoMensual = fmt.parse($('#fini-sueldo').value);
     var ingreso = parseFecha($('#fini-ingreso').value);
-    var salida = parseFecha($('#fini-salida').value);
+    var fechaSalida = $('#fini-salida').value;
+    var salida = parseFecha(fechaSalida);
+    var zona = $('#fini-zona').value;
     var motivo = selectorMotivo.value; /* renuncia | injustificado | otro */
     var diasAguiLey = fmt.parse($('#fini-dias-aguinaldo').value) || D.diasAguinaldoLey;
     var vacacionesTomadas = fmt.parse($('#fini-vac-tomadas').value) || 0;
@@ -63,6 +65,13 @@
       return;
     }
 
+    var minimo = E.salarioMinimo(fechaSalida, zona);
+    if (minimo == null) {
+      out.innerHTML = '<p class="result-empty">Elige una salida de 2026 o 2027 y la zona aplicable; no hay datos verificados de otros ejercicios.</p>';
+      return;
+    }
+    var uma = E.uma(fechaSalida);
+    var fiscalCompleto = fechaSalida < '2027-01-01' && uma != null;
     var salarioDiario = sueldoMensual / 30;
     var anios = aniosCompletos(ingreso, salida);
     var aniversario = ultimoAniversario(ingreso, anios);
@@ -75,9 +84,9 @@
     var diasAnioCal = Math.min(365, Math.max(0, diasEntre(inicioConteoAgui, salida) + 1));
     var diasAguiPagar = diasAguiLey * (diasAnioCal / 365);
     var montoAguinaldo = salarioDiario * diasAguiPagar;
-    var exentoAgui = Math.min(montoAguinaldo, D.diasExentosAguinaldo * D.umaDiaria);
+    var exentoAgui = fiscalCompleto ? Math.min(montoAguinaldo, D.diasExentosAguinaldo * uma.diaria) : 0;
     var gravadoAgui = Math.max(0, montoAguinaldo - exentoAgui);
-    var isrAgui = F.isrPagoExtraordinario(sueldoMensual, gravadoAgui);
+    var isrAgui = fiscalCompleto ? F.isrPagoExtraordinario(sueldoMensual, gravadoAgui) : null;
 
     /* ---- Vacaciones y prima vacacional proporcionales (LFT art. 76 y 80) ---- */
     var diasVacTabla = F.diasVacacionesLFT(anios + 1);
@@ -90,7 +99,7 @@
        Aplica en cualquier separación salvo renuncia voluntaria con menos
        de 15 años de servicio. Salario topado a 2 × salario mínimo diario. */
     var aplicaPrimaAntig = motivo !== 'renuncia' || anios >= 15;
-    var salarioTopado = Math.min(salarioDiario, D.salarioMinimoDiario * D.primaAntiguedadToleMultiploSM);
+    var salarioTopado = Math.min(salarioDiario, minimo * D.primaAntiguedadToleMultiploSM);
     var diasPrimaAntig = D.diasPrimaAntiguedadPorAnio * (anios + fraccionAnioActual);
     var montoPrimaAntig = aplicaPrimaAntig ? salarioTopado * diasPrimaAntig : 0;
 
@@ -105,13 +114,13 @@
        exentas hasta 90 UMA por cada año de servicio; el excedente se grava
        con el mismo método de tasa incremental. ---- */
     var totalSeparacion = montoPrimaAntig + montoIndemnizacion90 + monto20Dias;
-    var exentoSeparacion = Math.min(totalSeparacion, D.umaExentaPorAnioSeparacion * D.umaDiaria * Math.max(1, anios));
+    var exentoSeparacion = fiscalCompleto ? Math.min(totalSeparacion, D.umaExentaPorAnioSeparacion * uma.diaria * Math.max(1, anios)) : 0;
     var gravadoSeparacion = Math.max(0, totalSeparacion - exentoSeparacion);
-    var isrSeparacion = F.isrPagoExtraordinario(sueldoMensual, gravadoSeparacion);
+    var isrSeparacion = fiscalCompleto ? F.isrPagoExtraordinario(sueldoMensual, gravadoSeparacion) : null;
 
     var totalBruto = montoAguinaldo + montoVacaciones + montoPrimaVacacional + totalSeparacion;
-    var totalIsr = isrAgui.isr + isrSeparacion.isr;
-    var totalNeto = totalBruto - totalIsr;
+    var totalIsr = fiscalCompleto ? isrAgui.isr + isrSeparacion.isr : null;
+    var totalNeto = fiscalCompleto ? totalBruto - totalIsr : null;
 
     var rows = '';
     rows += seccion('Finiquito (aplica siempre)');
@@ -120,23 +129,30 @@
     rows += fila('Prima vacacional (25%)', montoPrimaVacacional);
     if (aplicaPrimaAntig || esInjustificado) {
       rows += seccion('Liquidación adicional');
-      if (aplicaPrimaAntig) rows += fila('Prima de antigüedad (' + fmt.num(diasPrimaAntig, 1) + ' días, salario topado)', montoPrimaAntig);
+      if (aplicaPrimaAntig) rows += fila('Prima de antigüedad (' + fmt.num(diasPrimaAntig, 1) + ' días, salario topado a ' + fmt.mxn(minimo * D.primaAntiguedadToleMultiploSM) + ' diarios)', montoPrimaAntig);
       if (esInjustificado) {
         rows += fila('Indemnización constitucional (90 días)', montoIndemnizacion90);
         if (simular20) rows += fila('Escenario: 20 días por año (' + fmt.num(dias20PorAnio, 1) + ' días)', monto20Dias);
       }
     }
     rows += filaFuerte('Total bruto', totalBruto);
-    rows += fila('ISR estimado sobre aguinaldo y pagos por separación', -totalIsr);
-    rows += filaFuerte('Total neto estimado', totalNeto);
+    if (fiscalCompleto) {
+      rows += fila('ISR estimado sobre aguinaldo y pagos por separación', -totalIsr);
+      rows += filaFuerte('Total neto estimado', totalNeto);
+    }
 
     out.innerHTML =
-      '<p class="result-caption">RESULTADO ESTIMADO</p>' +
-      '<p class="result-main">' + fmt.mxn(totalNeto) + '</p>' +
+      '<p class="result-caption">' + (fiscalCompleto ? 'RESULTADO NETO ESTIMADO (2026)' : 'RESULTADO BRUTO ESTIMADO (2027)') + '</p>' +
+      '<p class="result-main">' + fmt.mxn(fiscalCompleto ? totalNeto : totalBruto) + '</p>' +
       '<p class="result-sub">' + anios + ' año(s) completo(s) de antigüedad' +
       (esInjustificado ? ' · ' + (simular20 ? 'escenario con 20 días por año' : 'escenario sin 20 días por año') : '') + '</p>' +
       '<table class="breakdown"><tbody>' + rows + '</tbody></table>' +
-      '<p class="result-note">' +
+      '<p class="result-note">Salario mínimo diario de ' + (zona === 'frontera' ? 'zona fronteriza' : 'zona general') + ': ' + fmt.mxn(minimo) + '. ' +
+      (fiscalCompleto ? 'UMA diaria aplicable: ' + fmt.mxn(uma.diaria) + '. ' :
+        'El ISR y neto 2027 no se muestran hasta verificar las tarifas salariales oficiales. ' +
+        (uma ? 'En enero sigue vigente la UMA 2026 de ' + fmt.mxn(uma.diaria) + ' diarios. ' :
+          'La UMA 2027 aplicable a partir de febrero está pendiente de publicación. ')) +
+      '</p><p class="result-note">' +
       (esInjustificado ? 'La indemnización se aproxima con el sueldo mensual capturado; el salario integrado aplicable puede ser distinto. ' : '') +
       'No incluye días de sueldo pendientes de pago, PTU, horas extra ni comisiones. ' +
       'La prima vacacional y las vacaciones se calcularon sin exención de ISR aparte (en la práctica suelen ' +
