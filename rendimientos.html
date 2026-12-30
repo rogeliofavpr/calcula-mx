@@ -22,8 +22,8 @@
   <link rel="stylesheet" href="/ads.css?v=2">
   <script defer src="/js/tax-data.js?v=3"></script>
   <script defer src="/js/site.js?v=3"></script>
-  <script defer src="/js/tasas-inversion.js?v=4"></script>
-  <script defer src="/js/calc-rendimientos.js?v=4"></script>
+  <script defer src="/js/tasas-inversion.js?v=5"></script>
+  <script defer src="/js/calc-rendimientos.js?v=5"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -102,6 +102,24 @@
             <span>MXN</span>
           </div>
         </div>
+        <fieldset class="field" style="min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px;">
+          <legend>Condiciones de promociones <span class="hint">— opcionales</span></legend>
+          <p class="detalle">Por defecto se comparan tasas ordinarias. Marca solo las condiciones que cumples; las promociones cambian el resultado de la misma opción.</p>
+          <div class="field field-check">
+            <input type="checkbox" id="rend-promo-openbank">
+            <label for="rend-promo-openbank">Openbank: hago una operación elegible cada mes.</label>
+          </div>
+          <div class="field field-check">
+            <input type="checkbox" id="rend-promo-nu" aria-describedby="rend-promo-nu-estado">
+            <label id="rend-promo-nu-label" for="rend-promo-nu">Nu: tengo Cajita Turbo activa y hago una compra con tarjeta Nu cada 30 días.</label>
+          </div>
+          <div class="field field-check">
+            <input type="checkbox" id="rend-promo-mercadopago">
+            <label for="rend-promo-mercadopago">Mercado Pago: incluir escenario ilustrativo; confirmar en mi app la tasa, requisitos y tope.</label>
+          </div>
+          <p class="detalle" id="rend-promo-nu-estado" aria-live="polite"></p>
+          <p class="detalle">Mercado Pago no se incluye de forma predeterminada porque no verificamos una tasa ordinaria única para todas las cuentas. Activa el escenario solo para comparar el supuesto.</p>
+        </fieldset>
         <div class="field">
           <label for="rend-donde">¿Dónde?</label>
           <select id="rend-donde"></select>
@@ -162,7 +180,7 @@
         <li>Si una app paga una tasa solo hasta cierto monto (por ejemplo, 13 % hasta $25,000), el resto gana la tasa más baja que indica la institución.</li>
         <li>La <strong>retención de ISR</strong> de referencia es de <strong>0.90% anual en 2026 y 0.68% desde el 1 de enero de 2027</strong> (<a href="https://dof.gob.mx/nota_detalle_popup.php?codigo=5803757">LIF 2027, art. 24</a>), sobre capital que genera intereses sujetos a retención. La simulación mantiene la tasa del ejercicio elegido constante en todo el horizonte; la retención real puede variar si cambian las normas o aplica una exención.</li>
         <li>Los ahorros extra de cada mes se suman al inicio de cada mes y empiezan a ganar desde ese día.</li>
-        <li>Cada CETE indica la fecha de la subasta de Banxico para su plazo exacto. La simulación mantiene las tasas constantes para comparar; no garantiza que sigan vigentes durante todo el plazo. Confírmalas antes de invertir.</li>
+        <li>Cada CETE indica la fecha de la subasta de Banxico para su plazo exacto. La simulación mantiene las tasas constantes como supuesto para comparar; en Nu Turbo respeta su vigencia publicada y después usa la última referencia ordinaria como supuesto. No garantiza tasas futuras. Confírmalas antes de invertir.</li>
         <li>Fuentes: <a href="https://www.banxico.org.mx/SieInternet/consultarDirectorioInternetAction.do?accion=consultarCuadro&amp;idCuadro=CF107">Banxico</a>, <a href="https://blog.nu.com.mx/productos-nu/cuenta-nu/cuanto-rendimiento-da-nu/">Nu</a>, <a href="https://assets.santandermedia.com/adobe/assets/urn%3Aaaid%3Aaem%3Aaaa704c7-919e-4660-9fa2-192a86bc2342/original/as/MX.OB.CUENTA.N4.BIS.pdf#page=2">Openbank</a>, <a href="https://www.mercadopago.com.mx/cuenta">Mercado Pago</a>, <a href="https://web.didiglobal.com/mx/jpsofiexpress/didi-cuenta/">DiDi</a> y <a href="https://www.klar.mx/inversion">Klar</a>.</li>
       </ul>
     </div>

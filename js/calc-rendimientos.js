@@ -22,22 +22,95 @@
   var DIAS_MES = 365 / 12;
   var PERSONALIZADA = 'otra';
 
+  var controles = {
+    openbank: $('#rend-promo-openbank'),
+    nu: $('#rend-promo-nu'),
+    mercadopago: $('#rend-promo-mercadopago')
+  };
+  var estadoNu = $('#rend-promo-nu-estado');
   var porId = {};
-  T.opciones.forEach(function (o) { porId[o.id] = o; });
+  var activas = [];
+  var fechaEscenarios;
 
-  /* ---------- Llenar la lista de opciones ---------- */
-  var grupos = {};
-  T.opciones.forEach(function (o) {
-    if (!grupos[o.grupo]) {
-      grupos[o.grupo] = document.createElement('optgroup');
-      grupos[o.grupo].label = o.grupo;
-      selDonde.appendChild(grupos[o.grupo]);
-    }
-    grupos[o.grupo].appendChild(new Option(o.nombre, o.id));
-  });
-  selDonde.appendChild(new Option('Otra tasa (escríbela tú)', PERSONALIZADA));
+  /* Las vigencias de las tasas referenciales se comprueban en fecha de México.
+     El vencimiento es inclusive. No contamos el día siguiente como promoción. */
+  function fechaCDMX(ahora) {
+    var partes = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(ahora || new Date());
+    function parte(tipo) { return partes.find(function (p) { return p.type === tipo; }).value; }
+    return parte('year') + '-' + parte('month') + '-' + parte('day');
+  }
+  function diasVigentes(hoy, hasta) {
+    if (!hasta) return Infinity;
+    return Math.max(0, Math.round((Date.parse(hasta + 'T00:00:00Z') - Date.parse(hoy + 'T00:00:00Z')) / 86400000) + 1);
+  }
+  function opcionesEscenario(opciones, marcadas, hoy) {
+    var turbo = opciones.find(function (o) { return o.id === 'nuturbo'; });
+    var nu = opciones.find(function (o) { return o.id === 'nu247'; });
+    var turboDisponible = !!(turbo && turbo.vigenteHasta && nu && nu.vigenteHasta && diasVigentes(hoy, turbo.vigenteHasta) && diasVigentes(hoy, nu.vigenteHasta));
+    var usarTurbo = turboDisponible && marcadas.nu;
+    return opciones.filter(function (o) {
+      if (!diasVigentes(hoy, o.vigenteHasta)) return false;
+      if (o.id === 'nu247') return !usarTurbo;
+      if (o.id === 'nuturbo') return usarTurbo;
+      if (o.id === 'mercadopago') return marcadas.mercadopago;
+      return true;
+    }).map(function (o) {
+      if (o.id === 'openbank' && marcadas.openbank) {
+        return Object.assign({}, o, { tramos: o.promocionTramos, condicion: o.condicionPromocion });
+      }
+      if (o.id === 'nuturbo') {
+        var dias = diasVigentes(hoy, turbo.vigenteHasta);
+        return Object.assign({}, o, {
+          diasPromo: dias, tramosDespues: nu.tramos,
+          condicion: o.condicion + ' Se simula durante ' + dias + ' día(s) como máximo; después, solo la última referencia ordinaria de Cajita 24/7 como supuesto, no como tasa confirmada futura.'
+        });
+      }
+      return o;
+    });
+  }
+
+  /* La lista, el detalle y el ranking usan exactamente las mismas opciones
+     y supuestos. Una promoción sustituye su escenario ordinario, no se duplica. */
+  function actualizarEscenarios() {
+    var anterior = selDonde.value;
+    var hoy = fechaCDMX();
+    fechaEscenarios = hoy;
+    var turbo = T.opciones.find(function (o) { return o.id === 'nuturbo'; });
+    var nu = T.opciones.find(function (o) { return o.id === 'nu247'; });
+    var disponible = !!(turbo && turbo.vigenteHasta && nu && nu.vigenteHasta && diasVigentes(hoy, turbo.vigenteHasta) && diasVigentes(hoy, nu.vigenteHasta));
+    controles.nu.disabled = !disponible;
+    $('#rend-promo-nu-label').textContent = disponible ? 'Nu: tengo Cajita Turbo activa y hago una compra con tarjeta Nu cada 30 días.' : 'Nu: Cajita Turbo (promoción sin vigencia confirmada).';
+    if (!disponible) controles.nu.checked = false;
+    var caducadas = T.opciones.filter(function (o) { return o.vigenteHasta && !diasVigentes(hoy, o.vigenteHasta); });
+    estadoNu.textContent = (disponible ? 'La promoción de Nu se proyecta solo hasta su última fecha publicada.' : 'La promoción de Nu no tiene vigencia confirmada.') +
+      (caducadas.length ? ' Las tasas de Nu sin vigencia confirmada se excluyen del comparativo; confirma las nuevas en tu app.' : '');
+    activas = opcionesEscenario(T.opciones, {
+      openbank: controles.openbank.checked,
+      nu: controles.nu.checked,
+      mercadopago: controles.mercadopago.checked
+    }, hoy);
+    porId = {};
+    selDonde.textContent = '';
+    var grupos = {};
+    activas.forEach(function (o) {
+      porId[o.id] = o;
+      if (!grupos[o.grupo]) {
+        grupos[o.grupo] = document.createElement('optgroup');
+        grupos[o.grupo].label = o.grupo;
+        selDonde.appendChild(grupos[o.grupo]);
+      }
+      grupos[o.grupo].appendChild(new Option(o.nombre, o.id));
+    });
+    selDonde.appendChild(new Option('Otra tasa (escríbela tú)', PERSONALIZADA));
+    if (anterior === 'nu247' && porId.nuturbo) anterior = 'nuturbo';
+    if (anterior === 'nuturbo' && porId.nu247) anterior = 'nu247';
+    if (anterior === PERSONALIZADA || porId[anterior]) selDonde.value = anterior;
+  }
 
   function textoTramos(o) {
+    if (o.tramosDespues) return textoTramos({ tramos: o.tramos }) + ' por ' + o.diasPromo + ' día(s); después ' + textoTramos({ tramos: o.tramosDespues }) + ' como supuesto';
     if (o.tramos.length === 1) return fmt.pct(o.tramos[0].tasa) + ' anual';
     return o.tramos.map(function (t) {
       return fmt.pct(t.tasa) + ' ' + (t.hasta ? 'hasta ' + fmt.mxn(t.hasta).replace(/\.00$/, '') : 'lo demás');
@@ -85,7 +158,7 @@
       if (mes > mesAnterior) {
         saldo += p.mensual; aportado += p.mensual; mesAnterior = mes;
       }
-      var t = porTramos(saldo, o.tramos);
+      var t = porTramos(saldo, o.tramosDespues && d > o.diasPromo ? o.tramosDespues : o.tramos);
       var interes = t.interes / o.base;
       var retencion = p.retener ? t.capital * p.tasaRetencion / 365 : 0;
       bruto += interes; retenido += retencion;
@@ -124,6 +197,7 @@
 
   function calcular(e) {
     if (e) e.preventDefault();
+    if (fechaEscenarios !== fechaCDMX()) { actualizarEscenarios(); alCambiarDonde(); }
     var p = leer();
     $('#rend-retencion-label').textContent = 'Simular retención de ISR (' + fmt.pct(p.tasaRetencion * 100) + ' anual, escenario ' + p.ejercicio + ')';
     var o = opcionElegida();
@@ -173,7 +247,7 @@
   }
 
   function pintarComparativo(p, elegida) {
-    var filas = T.opciones.map(function (o) {
+    var filas = activas.map(function (o) {
       return { o: o, r: simular(o, p), anual: netoAnual(o, p) };
     }).sort(function (a, b) { return b.r.final - a.r.final; });
 
@@ -198,7 +272,7 @@
       }).join('') +
       '</tbody></table></div>' +
       '<p class="result-note">Las tasas de CETES muestran la fecha de su propia subasta. ' +
-      'Cambian seguido y varias dependen de condiciones (compras al mes, membresías o topes de saldo). ' +
+      'Cambian seguido. La tabla usa las condiciones y escenarios que marcaste; no duplica promociones y no incluye las tasas con vigencia vencida sin actualización. ' +
       'Toca el nombre de una opción para verla arriba.</p>';
   }
 
@@ -229,10 +303,17 @@
     calcular();
     out.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
+  Object.keys(controles).forEach(function (clave) {
+    controles[clave].addEventListener('change', function () { actualizarEscenarios(); alCambiarDonde(); calcular(); });
+  });
   ejercicio.addEventListener('change', calcular);
-  form.addEventListener('submit', calcular);
-  form.addEventListener('input', function (e) { if (out.dataset.done && e.target !== selDonde) calcular(); });
+  form.addEventListener('submit', function (e) { actualizarEscenarios(); alCambiarDonde(); calcular(e); });
+  form.addEventListener('input', function (e) {
+    if (Object.keys(controles).some(function (clave) { return e.target === controles[clave]; })) return;
+    if (out.dataset.done && e.target !== selDonde) calcular();
+  });
 
+  actualizarEscenarios();
   $('#rend-inflacion').value = fmt.num(T.inflacionEsperada, 1);
   alCambiarDonde();
   calcular(); /* con el ejemplo prellenado, para que se vea cómo funciona */
