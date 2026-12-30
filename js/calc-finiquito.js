@@ -149,7 +149,7 @@
       '<table class="breakdown"><tbody>' + rows + '</tbody></table>' +
       '<p class="result-note">Salario mínimo diario de ' + (zona === 'frontera' ? 'zona fronteriza' : 'zona general') + ': ' + fmt.mxn(minimo) + '. ' +
       (fiscalCompleto ? 'UMA diaria aplicable: ' + fmt.mxn(uma.diaria) + '. ' :
-        'El ISR y neto 2027 no se muestran hasta verificar las tarifas salariales oficiales. ' +
+        'Las tarifas salariales 2027 están verificadas, pero el ISR de pagos por separación y el neto 2027 no se estiman hasta validar su método específico. ' +
         (uma ? 'En enero sigue vigente la UMA 2026 de ' + fmt.mxn(uma.diaria) + ' diarios. ' :
           'La UMA 2027 aplicable a partir de febrero está pendiente de publicación. ')) +
       '</p><p class="result-note">' +

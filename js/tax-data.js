@@ -295,7 +295,85 @@ if (typeof window !== 'undefined') {
    Subsidio 2027: https://sidofqa.segob.gob.mx/notas/docFuente/5809124
    UMA: https://www.inegi.org.mx/temas/uma/ */
 
+/* Anexo 8 RMF 2027, DOF edición vespertina 29/12/2026, nota 5809324.
+   Secciones B.IV (15 días), B.V (mensual) y C.II (anual).
+   Vigencia desde 01/01/2027. Tablas verificadas fila por fila; coinciden
+   con 2026, pero se conservan como constantes propias del nuevo ejercicio. */
+const TARIFAS_ISR_2027 = {
+  fuente: 'https://dof.gob.mx/nota_detalle.php?codigo=5809324&fecha=29/12/2026',
+  fechaPublicacion: '2026-12-29',
+  vigenteDesde: '2027-01-01',
+  mensual: [
+    [0.01, 844.59, 0, 1.92],
+    [844.6, 7168.51, 16.22, 6.4],
+    [7168.52, 12598.02, 420.95, 10.88],
+    [12598.03, 14644.64, 1011.68, 16],
+    [14644.65, 17533.64, 1339.14, 17.92],
+    [17533.65, 35362.83, 1856.84, 21.36],
+    [35362.84, 55736.68, 5665.16, 23.52],
+    [55736.69, 106410.5, 10457.09, 30],
+    [106410.51, 141880.66, 25659.23, 32],
+    [141880.67, 425641.99, 37009.69, 34],
+    [425642, Infinity, 133488.54, 35]
+  ],
+  quincenal: [
+    [0.01, 416.7, 0, 1.92],
+    [416.71, 3537.15, 7.95, 6.4],
+    [3537.16, 6216.15, 207.75, 10.88],
+    [6216.16, 7225.95, 499.2, 16],
+    [7225.96, 8651.4, 660.75, 17.92],
+    [8651.41, 17448.75, 916.2, 21.36],
+    [17448.76, 27501.6, 2795.25, 23.52],
+    [27501.61, 52505.25, 5159.7, 30],
+    [52505.26, 70006.95, 12660.75, 32],
+    [70006.96, 210020.7, 18261.3, 34],
+    [210020.71, Infinity, 65866.05, 35]
+  ],
+  anual: [
+    [0.01, 10135.11, 0, 1.92],
+    [10135.12, 86022.11, 194.59, 6.4],
+    [86022.12, 151176.19, 5051.37, 10.88],
+    [151176.2, 175735.66, 12140.13, 16],
+    [175735.67, 210403.69, 16069.64, 17.92],
+    [210403.7, 424353.97, 22282.14, 21.36],
+    [424353.98, 668840.14, 67981.92, 23.52],
+    [668840.15, 1276925.98, 125485.07, 30],
+    [1276925.99, 1702567.97, 307910.81, 32],
+    [1702567.98, 5107703.92, 444116.23, 34],
+    [5107703.93, Infinity, 1601862.46, 35]
+  ]
+};
+
 const FISCAL_EJERCICIO = {
+  tarifaISR(anio, periodo) {
+    if (anio === 2026 && ['mensual','quincenal','anual'].includes(periodo)) return FISCAL.tarifa(periodo);
+    if (anio === 2027 && ['mensual','quincenal','anual'].includes(periodo)) return TARIFAS_ISR_2027[periodo];
+    return null;
+  },
+  fechaPeriodo(anio, mes) {
+    if (![2026,2027].includes(anio) || !Number.isInteger(mes) || mes < 1 || mes > 12) return null;
+    return anio + '-' + String(mes).padStart(2,'0') + '-01';
+  },
+  mesPredeterminado(ahora = new Date()) { return Number(this.fechaCDMX(ahora).slice(5,7)); },
+  subsidio2026(fecha, gravableMensual, dias = null) {
+    if (fecha < '2026-01-01' || fecha >= '2027-01-01' || !Number.isFinite(gravableMensual) || gravableMensual < 0) return null;
+    const mensual = fecha < '2026-02-01' ? 3439.46 * 0.1559 : 3566.22 * 0.1502;
+    if (dias !== null && (!Number.isInteger(dias) || dias <= 0 || dias > 31)) return null;
+    const factor = dias === null ? 1 : Math.min(1, dias / 30.4);
+    return Math.round(gravableMensual * 100) / 100 <= 11492.66 ? Math.round(mensual * factor * 100) / 100 : 0;
+  },
+  subsidioPeriodo(fecha, gravableMensual, dias = null) {
+    if (!fecha) return null;
+    return fecha < '2027-01-01' ? this.subsidio2026(fecha, gravableMensual, dias) : this.subsidio2027(fecha, gravableMensual, dias);
+  },
+  imssMensual(sbc, uma) {
+    if (!uma) return null;
+    const tope = uma.diaria * 25 * 30.4;
+    const base = Math.min(Math.max(0, sbc), tope);
+    const excedente = Math.max(0, base - 3 * uma.mensual);
+    return excedente * 0.004 + base * (0.0025 + 0.00375 + 0.00625 + 0.01125);
+  },
+
   fechaCDMX(ahora = new Date()) {
     const p = new Intl.DateTimeFormat('en-CA', {
       timeZone: 'America/Mexico_City', year:'numeric', month:'2-digit', day:'2-digit'

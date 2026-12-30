@@ -5,13 +5,13 @@
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6755325201030636"
      crossorigin="anonymous"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Calculadora de aguinaldo 2026 en México — cuánto me toca | CalculaMX</title>
-  <meta name="description" content="Calcula tu aguinaldo 2026 según tus días trabajados, con la parte exenta de ISR (30 UMA) y el monto neto a recibir. Mínimo de ley: 15 días, pago antes del 20 de diciembre.">
+  <title>Calculadora de aguinaldo 2026 y 2027 en México — cuánto me toca | CalculaMX</title>
+  <meta name="description" content="Calcula tu aguinaldo 2026 o 2027 según tus días trabajados, con la parte exenta de ISR (30 UMA) y el monto neto a recibir. Mínimo de ley: 15 días, pago antes del 20 de diciembre.">
   <link rel="canonical" href="https://www.calculamx.net/aguinaldo">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="CalculaMX">
-  <meta property="og:title" content="Calculadora de aguinaldo 2026 en México">
+  <meta property="og:title" content="Calculadora de aguinaldo 2026 y 2027 en México">
   <meta property="og:description" content="¿Cuánto aguinaldo me toca? Cálculo con días trabajados y parte exenta de ISR.">
   <meta property="og:url" content="https://www.calculamx.net/aguinaldo">
   <meta property="og:image" content="https://www.calculamx.net/og-image.png">
@@ -62,7 +62,7 @@
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="/"><span class="mark">$</span> Calcula<b>MX</b></a>
-    <span class="data-chip">DATOS 2026</span>
+    <span class="data-chip">2026 Y 2027</span>
     <button class="nav-toggle" aria-label="Abrir menú" aria-controls="nav-menu" aria-expanded="false">☰</button>
     <ul id="nav-menu">
       <li><a href="/isr">ISR</a></li>
@@ -77,13 +77,22 @@
 
 <main class="wrap">
   <p class="breadcrumb"><a href="/">Inicio</a> › Calculadora de aguinaldo</p>
-  <h1>Calculadora de aguinaldo 2026</h1>
+  <h1>Calculadora de aguinaldo 2026 y 2027</h1>
   <p class="lead" style="color:var(--muted);max-width:42rem;">Calcula cuánto aguinaldo te corresponde según tus días trabajados, cuánto está exento de ISR y cuánto recibirás neto.</p>
 
   <div class="calc-wrap">
     <div class="calc-grid">
       <form class="panel" id="agui-form">
         <h2>Tus datos</h2>
+        <div class="field">
+          <label for="agui-ejercicio">Ejercicio del cálculo</label>
+          <select id="agui-ejercicio"><option value="2026">2026</option><option value="2027">2027 (desde el 1 ene)</option></select>
+        </div>
+        <div class="field">
+          <label for="agui-mes">Mes de pago para la estimación fiscal</label>
+          <select id="agui-mes"><option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option><option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option><option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option></select>
+          <p class="detalle">Se usa la UMA vigente en el mes de pago. Para 2027 desde febrero, mostramos solo el bruto hasta que se confirme la nueva UMA. Un periodo proyectado no implica que ya se haya devengado.</p>
+        </div>
         <div class="field">
           <label for="agui-sueldo">Sueldo mensual bruto</label>
           <div class="affix">
@@ -102,13 +111,13 @@
         </div>
         <details class="faq">
           <summary>No sé cuántos días trabajé</summary>
-          <p>Cuenta días naturales de tu periodo de trabajo en 2026. Si empezaste antes, usa el 1 de enero; si sigues trabajando y quieres proyectar todo el año, deja el 31 de diciembre.</p>
+          <p>Cuenta días naturales de tu periodo de trabajo en el ejercicio elegido. Si empezaste antes, usa el 1 de enero; si sigues trabajando y quieres proyectar todo el año, deja el 31 de diciembre.</p>
           <div class="field">
-            <label for="agui-inicio">Inicio de tu periodo en 2026</label>
+            <label for="agui-inicio">Inicio de tu periodo en el ejercicio elegido</label>
             <input type="date" id="agui-inicio" min="2026-01-01" max="2026-12-31" value="2026-07-01">
           </div>
           <div class="field">
-            <label for="agui-fin">Fin de tu periodo en 2026</label>
+            <label for="agui-fin">Fin de tu periodo en el ejercicio elegido</label>
             <input type="date" id="agui-fin" min="2026-01-01" max="2026-12-31" value="2026-12-31">
           </div>
           <button class="button ghost" type="button" id="agui-aplicar-fechas">Usar estos días</button>
@@ -128,7 +137,7 @@
       <ul>
         <li><strong>Aguinaldo = salario diario × días de aguinaldo × (días trabajados ÷ 365)</strong>.</li>
         <li>Salario diario = sueldo mensual ÷ 30.</li>
-        <li>Parte exenta = 30 × UMA diaria (2026: $117.31), según el artículo 93 de la Ley del ISR.</li>
+        <li>Parte exenta = 30 × UMA diaria aplicable al mes de pago (enero 2026: $113.14; febrero 2026 a enero 2027: $117.31; febrero 2027 pendiente), según el artículo 93 de la Ley del ISR.</li>
         <li>Para estimar el ISR usamos el <a href="https://wwwmat.sat.gob.mx/articulo/46306/articulo-174">método opcional del artículo 174 del Reglamento de la LISR</a>: multiplicamos el aguinaldo gravado por 30.4 y lo dividimos entre 365. Calculamos cuánto ISR añade ese equivalente a tu sueldo ordinario y aplicamos la tasa resultante a todo el aguinaldo gravado. La estimación no incluye el subsidio para el empleo.</li>
       </ul>
     </div>

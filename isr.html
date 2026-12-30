@@ -5,13 +5,13 @@
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6755325201030636"
      crossorigin="anonymous"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Calculadora de ISR 2026 en México — sueldo mensual, quincenal y anual | CalculaMX</title>
-  <meta name="description" content="Calcula la retención de ISR sobre tu sueldo en México 2026: mensual, quincenal o anual, con subsidio para el empleo y estimación de IMSS. Desglose y tasa efectiva.">
+  <title>Calculadora de ISR 2026 y 2027 en México — sueldo mensual, quincenal y anual | CalculaMX</title>
+  <meta name="description" content="Calcula la retención de ISR sobre tu sueldo en México 2026 y 2027: mensual, quincenal o anual, con subsidio para el empleo y estimación de IMSS. Desglose y tasa efectiva.">
   <link rel="canonical" href="https://www.calculamx.net/isr">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="CalculaMX">
-  <meta property="og:title" content="Calculadora de ISR 2026 en México">
+  <meta property="og:title" content="Calculadora de ISR 2026 y 2027 en México">
   <meta property="og:description" content="ISR mensual, quincenal o anual con subsidio para el empleo y desglose completo.">
   <meta property="og:url" content="https://www.calculamx.net/isr">
   <meta property="og:image" content="https://www.calculamx.net/og-image.png">
@@ -62,7 +62,7 @@
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="/"><span class="mark">$</span> Calcula<b>MX</b></a>
-    <span class="data-chip">DATOS 2026</span>
+    <span class="data-chip">2026 Y 2027 · ENERO NETO</span>
     <button class="nav-toggle" aria-label="Abrir menú" aria-controls="nav-menu" aria-expanded="false">☰</button>
     <ul id="nav-menu">
       <li><a href="/isr" aria-current="page">ISR</a></li>
@@ -77,14 +77,23 @@
 
 <main class="wrap">
   <p class="breadcrumb"><a href="/">Inicio</a> › Calculadora de ISR</p>
-  <h1>Calculadora de ISR 2026</h1>
-  <p class="callout">Esta herramienta conserva el ejercicio 2026 (subsidio mensual de febrero a diciembre). La estimación salarial 2027 permanece pendiente de validar las tablas oficiales del Anexo 8. El <a href="https://sidofqa.segob.gob.mx/notas/docFuente/5809124">decreto de subsidio 2027</a> fija un tope de ingreso mensual gravable de $12,699.39: en enero el monto mensual es $635.50 (17.82% de la UMA mensual 2026), con prorrateo para periodos menores al mes. Desde febrero será el 17.13% de la UMA mensual 2027, pendiente de publicación. Estos valores 2027 no se aplican a la calculadora de 2026.</p>
+  <h1>Calculadora de ISR 2026 y 2027</h1>
+  <p class="callout">Selecciona el ejercicio y mes. Las tarifas 2027 mensual, de 15 días y anual del <a href="https://dof.gob.mx/nota_detalle.php?codigo=5809324&amp;fecha=29/12/2026">Anexo 8 de la RMF (DOF 29/12/2026)</a> coinciden con las de 2026. El <a href="https://sidof.segob.gob.mx/notas/5809124">decreto de subsidio 2027</a> fija un tope de ingreso mensual gravable de $12,699.39: en enero el monto mensual es $635.50 (17.82% de la UMA mensual 2026). Desde febrero será 17.13% de la UMA mensual 2027, pendiente de publicación.</p>
   <p class="lead" style="color:var(--muted);max-width:42rem;">Estima la retención de ISR sobre tu sueldo con las tarifas vigentes en México. Elige el periodo y agrega el IMSS para ver tu salario neto.</p>
 
   <div class="calc-wrap">
     <div class="calc-grid">
       <form class="panel" id="isr-form">
         <h2>Tus datos</h2>
+        <div class="field">
+          <label for="isr-ejercicio">Ejercicio fiscal</label>
+          <select id="isr-ejercicio"><option value="2026">2026</option><option value="2027">2027 (desde el 1 de enero)</option></select>
+        </div>
+        <div class="field">
+          <label for="isr-mes">Mes de pago o referencia para IMSS</label>
+          <select id="isr-mes"><option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option><option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option><option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option></select>
+          <p class="detalle">2027: el neto completo solo se estima en enero mientras falta conocer la UMA de febrero en adelante. La tarifa anual sí está verificada; no se proyecta un neto anual 2027.</p>
+        </div>
         <div class="field">
           <label for="isr-income">Salario bruto <span class="hint">— antes de impuestos</span></label>
           <div class="affix">
@@ -97,7 +106,7 @@
           <label for="isr-period">Periodo de pago</label>
           <select id="isr-period">
             <option value="mensual">Mensual</option>
-            <option value="quincenal">Quincenal</option>
+            <option value="quincenal">Quincenal (15 días)</option>
             <option value="anual">Anual</option>
           </select>
         </div>
@@ -116,9 +125,9 @@
     <div class="how">
       <h2>Cómo calculamos esto</h2>
       <ul>
-        <li>Ubicamos tu salario en la tarifa del <strong>artículo 96</strong> (mensual/quincenal) o <strong>152</strong> (anual) de la Ley del ISR, ejercicio 2026. Para el periodo anual usamos la tabla publicada en el <a href="https://dof.gob.mx/nota_detalle_popup.php?codigo=5777219">Anexo 8 de la RMF 2026, sección C.II</a>.</li>
+        <li>Ubicamos tu salario en la tarifa del <strong>artículo 96</strong> (mensual/15 días) o <strong>152</strong> (anual) del ejercicio seleccionado: <a href="/guias/tabla-isr-2026">2026</a> o <a href="/guias/tabla-isr-2027">2027</a>.</li>
         <li>ISR = cuota fija + (salario − límite inferior) × porcentaje sobre el excedente.</li>
-        <li>Restamos el <strong>subsidio para el empleo</strong> (2026: hasta $535.65 mensuales) si tu ingreso no rebasa $11,492.66.</li>
+        <li>Restamos el <strong>subsidio para el empleo</strong> del mes: 2026 hasta $536.21 en enero o $535.65 de febrero a diciembre si no rebasas $11,492.66 mensuales; enero 2027 hasta $635.50 si no rebasas $12,699.39. En pagos de 15 días se prorratea la cantidad.</li>
         <li>El IMSS es una estimación con SBC = salario × 1.0493, el factor mínimo con 12 días de vacaciones y las cuotas obrero vigentes; no incluye Infonavit ni pensión alimenticia.</li>
       </ul>
     </div>
@@ -144,7 +153,7 @@
       <li>Suma la <em>cuota fija</em> del renglón.</li>
       <li>Resta el <strong>subsidio para el empleo</strong> si tu ingreso gravable no rebasa el tope.</li>
     </ol>
-    <p class="callout">Para 2026 las tarifas se actualizaron por inflación acumulada; los porcentajes marginales no cambiaron. Consulta la <a href="/guias/tabla-isr-2026">tabla de ISR 2026 completa</a>.</p>
+    <p class="callout">Para 2026 las tarifas se actualizaron por inflación acumulada; los porcentajes marginales no cambiaron. Consulta la <a href="/guias/tabla-isr-2026">tabla de ISR 2026 completa</a> y la <a href="/guias/tabla-isr-2027">tabla de ISR 2027</a>.</p>
 
     <h2>Preguntas frecuentes</h2>
     <details class="faq">
