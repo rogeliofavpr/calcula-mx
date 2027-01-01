@@ -5,8 +5,8 @@
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6755325201030636"
      crossorigin="anonymous"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Calculadora de rendimientos 2026: CETES, Nu, Mercado Pago y más | CalculaMX</title>
-  <meta name="description" content="Calcula cuánto ganas al mes si metes tu dinero en CETES, Nu, Mercado Pago, Openbank, DiDi o Klar. Con la retención de ISR 2026, inflación y comparativo de todas las opciones.">
+  <title>Calculadora de rendimientos 2026 y 2027: CETES, Nu, Mercado Pago y más | CalculaMX</title>
+  <meta name="description" content="Calcula cuánto ganas al mes si metes tu dinero en CETES, Nu, Mercado Pago, Openbank, DiDi o Klar. Con escenarios de retención de ISR 2026 y 2027, inflación y comparativo de todas las opciones.">
   <link rel="canonical" href="https://www.calculamx.net/rendimientos">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <meta property="og:type" content="website">
@@ -20,10 +20,10 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css?v=2">
   <link rel="stylesheet" href="/ads.css?v=2">
-  <script defer src="/js/tax-data.js?v=3"></script>
+  <script defer src="/js/tax-data.js?v=20270101"></script>
   <script defer src="/js/site.js?v=3"></script>
   <script defer src="/js/tasas-inversion.js?v=20261231"></script>
-  <script defer src="/js/calc-rendimientos.js?v=5"></script>
+  <script defer src="/js/calc-rendimientos.js?v=20270101"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -51,8 +51,8 @@
     "@context": "https://schema.org",
     "@type": "FAQPage",
     "mainEntity": [
-      { "@type": "Question", "name": "¿Cómo se calcula el rendimiento mensual de una inversión?", "acceptedAnswer": { "@type": "Answer", "text": "Multiplica tu saldo por la tasa anual y divide entre los días del año (365, o 360 en CETES); eso es lo que ganas por día. En un mes son unos 30 días. A eso se le resta la retención de ISR, que en 2026 es de 0.90 % anual sobre tu saldo." } },
-      { "@type": "Question", "name": "¿Cuánto es la retención de ISR sobre intereses en 2026?", "acceptedAnswer": { "@type": "Answer", "text": "0.90 % anual sobre el capital invertido (no sobre los intereses), según la Ley de Ingresos de la Federación 2026. Es un pago provisional que se acredita en la declaración anual." } },
+      { "@type": "Question", "name": "¿Cómo se calcula el rendimiento mensual de una inversión?", "acceptedAnswer": { "@type": "Answer", "text": "Multiplica tu saldo por la tasa anual y divide entre los días del año (365, o 360 en CETES); eso es lo que ganas por día. En un mes son unos 30 días. Si aplica, puede simularse la retención de ISR del ejercicio elegido como supuesto constante." } },
+      { "@type": "Question", "name": "¿Cuánto es la retención de ISR sobre intereses en 2026 y 2027?", "acceptedAnswer": { "@type": "Answer", "text": "La tasa anual de retención aplicable es 0.90 % en 2026 y 0.68 % desde el 1 de enero de 2027, sobre el capital que genera intereses sujetos a retención. Esta calculadora la mantiene fija como escenario, no como tasa garantizada de ejercicios futuros." } },
       { "@type": "Question", "name": "¿Mi dinero está protegido?", "acceptedAnswer": { "@type": "Answer", "text": "En los bancos, el IPAB protege hasta 400 mil UDIs por persona y por banco. En las SOFIPOs, el Prosofipo protege hasta 25 mil UDIs. Los CETES son deuda del Gobierno Federal. En Mercado Pago (ganancias activadas), el beneficio incluye el rendimiento de un fondo administrado por GBM y no es un depósito bancario protegido por el IPAB." } },
       { "@type": "Question", "name": "¿Tengo que declarar mis intereses?", "acceptedAnswer": { "@type": "Answer", "text": "La retención puede acreditarse en la declaración anual y, en ciertos supuestos, considerarse definitiva. La obligación de declarar depende de si recibiste solo intereses o también sueldo u otros ingresos, de los montos y de las retenciones. Consulta tus constancias fiscales y la orientación del SAT sobre ingresos por intereses." } }
     ]
@@ -64,7 +64,7 @@
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="/"><span class="mark">$</span> Calcula<b>MX</b></a>
-    <span class="data-chip">DATOS 2026</span>
+    <span class="data-chip">ESCENARIOS 2026 Y 2027</span>
     <button class="nav-toggle" aria-label="Abrir menú" aria-controls="nav-menu" aria-expanded="false">☰</button>
     <ul id="nav-menu">
       <li><a href="/isr">ISR</a></li>
@@ -144,9 +144,17 @@
             <option value="60">5 años</option>
           </select>
         </div>
+        <div class="field">
+          <label for="rend-ejercicio">Ejercicio fiscal de referencia</label>
+          <select id="rend-ejercicio">
+            <option value="2026">2026 · 0.90% anual</option>
+            <option value="2027">2027 · 0.68% anual (desde el 1 ene)</option>
+          </select>
+          <p class="detalle">La tasa elegida se mantiene fija para simular todo el horizonte. No representa la retención real de otros ejercicios ni las posibles exenciones.</p>
+        </div>
         <div class="field field-check">
           <input type="checkbox" id="rend-retencion" checked>
-          <label for="rend-retencion">Restar la retención de ISR (0.90 % anual sobre tu saldo)</label>
+          <label for="rend-retencion" id="rend-retencion-label">Simular retención de ISR</label>
         </div>
         <div class="field">
           <label for="rend-inflacion">Inflación esperada <span class="hint">— para ver cuánto vale en pesos de hoy</span></label>
@@ -170,7 +178,7 @@
       <ul>
         <li>Simulamos <strong>día por día</strong>: cada día ganas <code>saldo × tasa anual ÷ 365</code> (en CETES, ÷ 360). En las cuentas a la vista lo ganado se suma a tu saldo cada día; en CETES y ahorros a plazo, al vencer cada plazo, y se reinvierte.</li>
         <li>Si una app paga una tasa solo hasta cierto monto (por ejemplo, 13 % hasta $25,000), el resto gana la tasa más baja que indica la institución.</li>
-        <li>La <strong>retención de ISR</strong> es de <strong>0.90 % anual sobre tu saldo</strong> (Ley de Ingresos 2026), no sobre lo que ganas. Es un adelanto del impuesto que se acredita en tu declaración anual.</li>
+        <li>La <strong>retención de ISR</strong> de referencia es de <strong>0.90% anual en 2026 y 0.68% desde el 1 de enero de 2027</strong> (<a href="https://dof.gob.mx/nota_detalle_popup.php?codigo=5803757">LIF 2027, art. 24</a>), sobre capital que genera intereses sujetos a retención. La simulación mantiene la tasa del ejercicio elegido constante en todo el horizonte; la retención real puede variar si cambian las normas o aplica una exención.</li>
         <li>Los ahorros extra de cada mes se suman al inicio de cada mes y empiezan a ganar desde ese día.</li>
         <li>Cada CETE indica la fecha de la subasta de Banxico para su plazo exacto. La simulación mantiene las tasas constantes como supuesto para comparar; en Nu Turbo respeta su vigencia publicada y después usa la última referencia ordinaria como supuesto. No garantiza tasas futuras. Confírmalas antes de invertir.</li>
         <li>Fuentes: <a href="https://www.banxico.org.mx/SieInternet/consultarDirectorioInternetAction.do?accion=consultarCuadro&amp;idCuadro=CF107">Banxico</a>, <a href="https://blog.nu.com.mx/productos-nu/cuenta-nu/cuanto-rendimiento-da-nu/">Nu</a>, <a href="https://assets.santandermedia.com/adobe/assets/urn%3Aaaid%3Aaem%3Aaaa704c7-919e-4660-9fa2-192a86bc2342/original/as/MX.OB.CUENTA.N4.BIS.pdf#page=2">Openbank</a>, <a href="https://www.mercadopago.com.mx/cuenta">Mercado Pago</a>, <a href="https://web.didiglobal.com/mx/jpsofiexpress/didi-cuenta/">DiDi</a> y <a href="https://www.klar.mx/inversion">Klar</a>.</li>

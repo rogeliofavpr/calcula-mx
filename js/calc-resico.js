@@ -5,11 +5,13 @@
 (function () {
   'use strict';
   var $ = function (s) { return document.querySelector(s); };
-  var D = window.DATOS_FISCALES, F = window.FISCAL, fmt = window.CalculaMX;
+  var D = window.DATOS_FISCALES, E = window.FISCAL_EJERCICIO, fmt = window.CalculaMX;
 
   var form = $('#resico-form');
   if (!form) return;
   var out = $('#resico-result');
+  var ejercicio = $('#resico-ejercicio');
+  ejercicio.value = String(E.anioPredeterminado());
 
   function calcular(e) {
     if (e) e.preventDefault();
@@ -24,9 +26,11 @@
     }
 
     ingreso = Math.round(ingreso * 100) / 100;
-    var tasa = F.resicoTasa(ingreso);
+    var anio = Number(ejercicio.value);
+    var datos = E.resico(anio);
+    var tasa = E.tasaResico(ingreso, anio);
     if (tasa === null) {
-      out.innerHTML = '<p class="result-empty">El ingreso no está cubierto por la tabla mensual RESICO ' + D.anioVigente + '. Verifica si te corresponde RESICO y cómo calcular el ISR con el SAT.</p>';
+      out.innerHTML = '<p class="result-empty">El ingreso no está cubierto por la tabla mensual RESICO ' + anio + '. Verifica si te corresponde RESICO y cómo calcular el ISR con el SAT.</p>';
       return;
     }
     if (ingreso <= 0) {
@@ -42,8 +46,8 @@
     var totalFactura = ingreso + iva;
 
     var ingresoAnualEstimado = ingreso * 12;
-    var cercaDelTope = ingresoAnualEstimado >= D.resicoTopeAnual * 0.8;
-    var rebasaTope = ingresoAnualEstimado > D.resicoTopeAnual;
+    var cercaDelTope = ingresoAnualEstimado >= datos.tope * 0.8;
+    var rebasaTope = ingresoAnualEstimado > datos.tope;
 
     var rows = '';
     rows += fila('Ingresos del mes (sin IVA)', ingreso);
@@ -63,12 +67,12 @@
       '<p class="result-sub">ISR a pagar este mes · tasa RESICO ' + fmt.pct(tasa) + '</p>' +
       '<table class="breakdown"><tbody>' + rows + '</tbody></table>' +
       (rebasaTope
-        ? '<p class="result-note" style="color:var(--coral);">⚠️ Con este ritmo mensual superarías los ' + fmt.mxn(D.resicoTopeAnual) + ' anuales: dejarías de calificar para RESICO a partir del mes siguiente a que lo superes.</p>'
+        ? '<p class="result-note" style="color:var(--coral);">⚠️ Con este ritmo mensual superarías los ' + fmt.mxn(datos.tope) + ' anuales. Esta proyección no determina por sí sola si puedes continuar en RESICO: comprueba tus ingresos acumulados reales y los demás requisitos.</p>'
         : cercaDelTope
-          ? '<p class="result-note" style="color:var(--coral);">Vas cerca del tope anual de RESICO (' + fmt.mxn(D.resicoTopeAnual) + '). Lleva la cuenta de tu ingreso acumulado del año.</p>'
+          ? '<p class="result-note" style="color:var(--coral);">Vas cerca del tope anual de RESICO (' + fmt.mxn(datos.tope) + '). Lleva la cuenta de tu ingreso acumulado del año.</p>'
           : '') +
       '<p class="result-note">RESICO aplica una tasa fija sobre el 100% de tu ingreso cobrado (no hay deducciones de gastos). ' +
-      'Estimación educativa con la tabla RESICO ' + D.anioVigente + '; presenta tu pago provisional en el portal del SAT.</p>';
+      'Estimación educativa con la tabla RESICO ' + anio + '; presenta tu pago provisional en el portal del SAT.</p>';
 
     fmt.track('calculo_resico', { factura_moral: facturaAMoral });
     out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -86,4 +90,5 @@
   }
 
   form.addEventListener('submit', calcular);
+  ejercicio.addEventListener('change', function () { if (fmt.parse($('#resico-ingreso').value) > 0) calcular(); });
 })();

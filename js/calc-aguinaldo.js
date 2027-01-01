@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var $ = function (s) { return document.querySelector(s); };
-  var D = window.DATOS_FISCALES, fmt = window.CalculaMX;
+  var D = window.DATOS_FISCALES, E = window.FISCAL_EJERCICIO, fmt = window.CalculaMX;
 
   var form = $('#agui-form');
   if (!form) return;
@@ -15,25 +15,34 @@
   var inicioInput = $('#agui-inicio');
   var finInput = $('#agui-fin');
   var estadoFechas = $('#agui-fechas-estado');
-  var inicioAnio = Date.UTC(D.anioVigente, 0, 1);
-  var inicioProximoAnio = Date.UTC(D.anioVigente + 1, 0, 1);
+  var ejercicio = $('#agui-ejercicio'), mes = $('#agui-mes');
+  var inicioAnio, inicioProximoAnio, diasAnio, anio;
   var msPorDia = 86400000;
-  var diasAnio = (inicioProximoAnio - inicioAnio) / msPorDia;
-  trabajadosInput.max = diasAnio;
-  trabajadosInput.value = diasAnio;
-  [inicioInput, finInput].forEach(function (campo) {
-    campo.min = D.anioVigente + '-01-01';
-    campo.max = D.anioVigente + '-12-31';
-  });
-  inicioInput.value = D.anioVigente + '-07-01';
-  finInput.value = finInput.max;
+  ejercicio.value = String(E.anioPredeterminado());
+  mes.value = ejercicio.value === '2026' ? '12' : String(E.mesPredeterminado());
+  function actualizarAnio() {
+    anio = Number(ejercicio.value);
+    inicioAnio = Date.UTC(anio, 0, 1);
+    inicioProximoAnio = Date.UTC(anio + 1, 0, 1);
+    diasAnio = (inicioProximoAnio - inicioAnio) / msPorDia;
+    trabajadosInput.max = diasAnio;
+    trabajadosInput.value = diasAnio;
+    [inicioInput, finInput].forEach(function (campo) {
+      campo.min = anio + '-01-01';
+      campo.max = anio + '-12-31';
+    });
+    inicioInput.value = anio + '-07-01';
+    finInput.value = finInput.max;
+    estadoFechas.textContent = '';
+  }
+  actualizarAnio();
 
   function aplicarFechas() {
     var primero = inicioInput.valueAsNumber;
     var ultimo = finInput.valueAsNumber;
     if (!Number.isFinite(primero) || !Number.isFinite(ultimo) ||
         primero < inicioAnio || ultimo >= inicioProximoAnio || ultimo < primero) {
-      estadoFechas.textContent = 'Elige dos fechas de ' + D.anioVigente + ' en orden.';
+      estadoFechas.textContent = 'Elige dos fechas de ' + anio + ' en orden.';
       return;
     }
     var dias = (ultimo - primero) / msPorDia + 1;
@@ -44,8 +53,7 @@
 
   // El equivalente mensual puede quedar entre dos centavos de la tarifa.
   // Elegimos el tramo por su límite inferior sin redondear la base.
-  function isrMensual(base) {
-    var tarifa = D.tarifaMensual;
+  function isrMensual(base, tarifa) {
     for (var i = tarifa.length - 1; i >= 0; i--) {
       var tramo = tarifa[i];
       if (base >= tramo[0]) return tramo[2] + (base - tramo[0]) * tramo[3] / 100;
@@ -53,17 +61,17 @@
     return 0;
   }
 
-  function estimar(sueldoMensual, dias, trabajados) {
+  function estimar(sueldoMensual, dias, trabajados, tarifa, uma) {
     var salarioDiario = sueldoMensual / 30;
     var diasPagar = dias * (trabajados / diasAnio);
     var bruto = salarioDiario * diasPagar;
-    var exento = Math.min(bruto, D.diasExentosAguinaldo * D.umaDiaria);
+    var exento = Math.min(bruto, D.diasExentosAguinaldo * uma.diaria);
     var gravado = Math.max(0, bruto - exento);
     // Art. 174 RLISR: la tasa del equivalente mensual se aplica a todo
     // el aguinaldo gravado. Esta estimación no incluye subsidio.
     var equivalenteMensual = gravado * 30.4 / 365;
     var tasa = equivalenteMensual > 0
-      ? Math.max(0, isrMensual(sueldoMensual + equivalenteMensual) - isrMensual(sueldoMensual)) / equivalenteMensual
+      ? Math.max(0, isrMensual(sueldoMensual + equivalenteMensual, tarifa) - isrMensual(sueldoMensual, tarifa)) / equivalenteMensual
       : 0;
     var isr = gravado * tasa;
     return { salarioDiario: salarioDiario, diasPagar: diasPagar, bruto: bruto, exento: exento,
@@ -84,7 +92,19 @@
       return;
     }
 
-    var r = estimar(sueldoMensual, dias, trabajados);
+    var fecha = E.fechaPeriodo(anio, Number(mes.value));
+    var tarifa = E.tarifaISR(anio, 'mensual');
+    var uma = E.uma(fecha);
+    if (!tarifa || !uma) {
+      var brutoSinIsr = sueldoMensual / 30 * dias * trabajados / diasAnio;
+      out.innerHTML = '<p class="result-caption">AGUINALDO BRUTO ESTIMADO · ' + anio + '</p><p class="result-main">' +
+        fmt.mxn(brutoSinIsr) + '</p><p class="result-note">La UMA aplicable al mes de pago está pendiente de publicación. No calculamos exención, ISR ni neto hasta verificarla.</p>';
+      comparacion.hidden = true;
+      comparacion.innerHTML = '';
+      out.dataset.done = '1';
+      return;
+    }
+    var r = estimar(sueldoMensual, dias, trabajados, tarifa, uma);
     var salarioDiario = r.salarioDiario, diasPagar = r.diasPagar, bruto = r.bruto;
     var exento = r.exento, gravado = r.gravado, tasa = r.tasa, isrAguinaldo = r.isr, neto = r.neto;
 
@@ -104,11 +124,11 @@
       '<table class="breakdown"><tbody>' + rows + '</tbody></table>' +
       '<p class="result-note">La ley obliga a pagar mínimo ' + D.diasAguinaldoLey +
       ' días de salario antes del 20 de diciembre (LFT art. 87). Exención con UMA ' +
-      D.anioVigente + ' de ' + fmt.mxn(D.umaDiaria) + ' e ISR estimado por el método opcional del art. 174 RLISR, sin subsidio para el empleo.</p>';
+      'aplicable al mes ' + mes.value + ' del ejercicio ' + anio + ' de ' + fmt.mxn(uma.diaria) + ' e ISR estimado con tarifa ' + anio + ' por el método opcional del art. 174 RLISR, sin subsidio para el empleo.</p>';
 
     comparacion.hidden = trabajados === diasAnio;
     if (!comparacion.hidden) {
-      var completo = estimar(sueldoMensual, dias, diasAnio);
+      var completo = estimar(sueldoMensual, dias, diasAnio, tarifa, uma);
       comparacion.innerHTML =
         '<h2 id="agui-comparacion-titulo">Tu aguinaldo frente a un año completo</h2>' +
         '<p>La comparación usa el mismo sueldo y número de días de prestación.</p>' +
@@ -139,8 +159,16 @@
     return '<tr class="strong"><td>' + label + '</td><td>' + fmt.mxn(monto) + '</td></tr>';
   }
 
+  ejercicio.addEventListener('change', function () {
+    if (Number(ejercicio.value) > E.anioPredeterminado()) mes.value = '1';
+    else if (ejercicio.value === '2026') mes.value = '12';
+    actualizarAnio();
+    if (out.dataset.done) calcular();
+  });
+  mes.addEventListener('change', function () { if (out.dataset.done) calcular(); });
   form.addEventListener('submit', calcular);
   form.addEventListener('input', function (e) {
+    if (e.target === ejercicio || e.target === mes) return;
     if (e.target === inicioInput || e.target === finInput) {
       estadoFechas.textContent = '';
       return;

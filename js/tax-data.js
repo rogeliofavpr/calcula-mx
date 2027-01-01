@@ -286,3 +286,144 @@ if (typeof window !== 'undefined') {
   window.DATOS_FISCALES = DATOS_FISCALES;
   window.FISCAL = FISCAL;
 }
+
+/* Datos de transición fiscal por fecha y ejercicio.
+   DATOS_FISCALES permanece como referencia histórica fija de 2026.
+   Salario mínimo 2027: DOF 21/12/2026, https://dof.gob.mx/nota_detalle.php?codigo=5808309&fecha=21/12/2026
+   LIF 2027 art. 24: https://dof.gob.mx/nota_detalle_popup.php?codigo=5803757
+   LISR 113-E y F: https://sidof.segob.gob.mx/notas/docFuente/5803758
+   Subsidio 2027: https://sidofqa.segob.gob.mx/notas/docFuente/5809124
+   UMA: https://www.inegi.org.mx/temas/uma/ */
+
+/* Anexo 8 RMF 2027, DOF edición vespertina 29/12/2026, nota 5809324.
+   Secciones B.IV (15 días), B.V (mensual) y C.II (anual).
+   Vigencia desde 01/01/2027. Tablas verificadas fila por fila; coinciden
+   con 2026, pero se conservan como constantes propias del nuevo ejercicio. */
+const TARIFAS_ISR_2027 = {
+  fuente: 'https://dof.gob.mx/nota_detalle.php?codigo=5809324&fecha=29/12/2026',
+  fechaPublicacion: '2026-12-29',
+  vigenteDesde: '2027-01-01',
+  mensual: [
+    [0.01, 844.59, 0, 1.92],
+    [844.6, 7168.51, 16.22, 6.4],
+    [7168.52, 12598.02, 420.95, 10.88],
+    [12598.03, 14644.64, 1011.68, 16],
+    [14644.65, 17533.64, 1339.14, 17.92],
+    [17533.65, 35362.83, 1856.84, 21.36],
+    [35362.84, 55736.68, 5665.16, 23.52],
+    [55736.69, 106410.5, 10457.09, 30],
+    [106410.51, 141880.66, 25659.23, 32],
+    [141880.67, 425641.99, 37009.69, 34],
+    [425642, Infinity, 133488.54, 35]
+  ],
+  quincenal: [
+    [0.01, 416.7, 0, 1.92],
+    [416.71, 3537.15, 7.95, 6.4],
+    [3537.16, 6216.15, 207.75, 10.88],
+    [6216.16, 7225.95, 499.2, 16],
+    [7225.96, 8651.4, 660.75, 17.92],
+    [8651.41, 17448.75, 916.2, 21.36],
+    [17448.76, 27501.6, 2795.25, 23.52],
+    [27501.61, 52505.25, 5159.7, 30],
+    [52505.26, 70006.95, 12660.75, 32],
+    [70006.96, 210020.7, 18261.3, 34],
+    [210020.71, Infinity, 65866.05, 35]
+  ],
+  anual: [
+    [0.01, 10135.11, 0, 1.92],
+    [10135.12, 86022.11, 194.59, 6.4],
+    [86022.12, 151176.19, 5051.37, 10.88],
+    [151176.2, 175735.66, 12140.13, 16],
+    [175735.67, 210403.69, 16069.64, 17.92],
+    [210403.7, 424353.97, 22282.14, 21.36],
+    [424353.98, 668840.14, 67981.92, 23.52],
+    [668840.15, 1276925.98, 125485.07, 30],
+    [1276925.99, 1702567.97, 307910.81, 32],
+    [1702567.98, 5107703.92, 444116.23, 34],
+    [5107703.93, Infinity, 1601862.46, 35]
+  ]
+};
+
+const FISCAL_EJERCICIO = {
+  tarifaISR(anio, periodo) {
+    if (anio === 2026 && ['mensual','quincenal','anual'].includes(periodo)) return FISCAL.tarifa(periodo);
+    if (anio === 2027 && ['mensual','quincenal','anual'].includes(periodo)) return TARIFAS_ISR_2027[periodo];
+    return null;
+  },
+  fechaPeriodo(anio, mes) {
+    if (![2026,2027].includes(anio) || !Number.isInteger(mes) || mes < 1 || mes > 12) return null;
+    return anio + '-' + String(mes).padStart(2,'0') + '-01';
+  },
+  mesPredeterminado(ahora = new Date()) { return Number(this.fechaCDMX(ahora).slice(5,7)); },
+  subsidio2026(fecha, gravableMensual, dias = null) {
+    if (fecha < '2026-01-01' || fecha >= '2027-01-01' || !Number.isFinite(gravableMensual) || gravableMensual < 0) return null;
+    const mensual = fecha < '2026-02-01' ? 3439.46 * 0.1559 : 3566.22 * 0.1502;
+    if (dias !== null && (!Number.isInteger(dias) || dias <= 0 || dias > 31)) return null;
+    const factor = dias === null ? 1 : Math.min(1, dias / 30.4);
+    return Math.round(gravableMensual * 100) / 100 <= 11492.66 ? Math.round(mensual * factor * 100) / 100 : 0;
+  },
+  subsidioPeriodo(fecha, gravableMensual, dias = null) {
+    if (!fecha) return null;
+    return fecha < '2027-01-01' ? this.subsidio2026(fecha, gravableMensual, dias) : this.subsidio2027(fecha, gravableMensual, dias);
+  },
+  imssMensual(sbc, uma) {
+    if (!uma) return null;
+    const tope = uma.diaria * 25 * 30.4;
+    const base = Math.min(Math.max(0, sbc), tope);
+    const excedente = Math.max(0, base - 3 * uma.mensual);
+    return excedente * 0.004 + base * (0.0025 + 0.00375 + 0.00625 + 0.01125);
+  },
+
+  fechaCDMX(ahora = new Date()) {
+    const p = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Mexico_City', year:'numeric', month:'2-digit', day:'2-digit'
+    }).formatToParts(ahora);
+    const get = (tipo) => p.find(x => x.type === tipo).value;
+    return get('year') + '-' + get('month') + '-' + get('day');
+  },
+  anioPredeterminado(ahora = new Date()) {
+    return this.fechaCDMX(ahora) >= '2027-01-01' ? 2027 : 2026;
+  },
+  retencionIntereses(anio) {
+    return anio === 2026 ? DATOS_FISCALES.retencionIntereses : anio === 2027 ? 0.0068 : null;
+  },
+  resico(anio, periodo = 'mensual') {
+    if (anio === 2026 && periodo === 'mensual') return { tope: 3500000, tabla: DATOS_FISCALES.resicoMensual };
+    if (anio !== 2027) return null;
+    if (periodo === 'mensual') return { tope: 5000000, tabla: [[0.01,25000,1],[25000.01,50000,1.1],[50000.01,83333.33,1.5],[83333.34,208333.33,2],[208333.34,5000000,2.5]] };
+    if (periodo === 'anual') return { tope: 5000000, tabla: [[0.01,300000,1],[300000.01,600000,1.1],[600000.01,1000000,1.5],[1000000.01,2500000,2],[2500000.01,5000000,2.5]] };
+    return null;
+  },
+  tasaResico(ingreso, anio, periodo = 'mensual') {
+    const d = this.resico(anio, periodo);
+    if (!d || !Number.isFinite(ingreso) || ingreso < 0) return null;
+    const base = Math.round(ingreso * 100) / 100;
+    if (base === 0) return 0;
+    const fila = d.tabla.find(t => base >= t[0] && base <= t[1]);
+    return fila ? fila[2] : null;
+  },
+  salarioMinimo(fecha, zona) {
+    if (zona !== 'general' && zona !== 'frontera') return null;
+    if (fecha >= '2026-01-01' && fecha < '2027-01-01') return zona === 'frontera' ? 440.87 : 315.04;
+    if (fecha >= '2027-01-01' && fecha < '2028-01-01') return zona === 'frontera' ? 462.91 : 348.12;
+    return null;
+  },
+  uma(fecha) {
+    if (fecha >= '2026-01-01' && fecha < '2026-02-01') return {diaria:113.14,mensual:3439.46,anual:41273.52};
+    if (fecha >= '2026-02-01' && fecha < '2027-02-01') return {diaria:117.31,mensual:3566.22,anual:42794.64};
+    return null; // UMA 2027 pendiente de publicación, no extrapolar.
+  },
+  subsidio2027(fecha, gravableMensual, dias = null) {
+    if (fecha < '2027-01-01' || fecha >= '2028-01-01' || !Number.isFinite(gravableMensual) || gravableMensual < 0) return null;
+    const u = this.uma(fecha);
+    if (!u) return null;
+    const mensual = u.mensual * (fecha < '2027-02-01' ? 0.1782 : 0.1713);
+    if (dias !== null && (!Number.isInteger(dias) || dias <= 0 || dias > 31)) return null;
+    // Para periodos menores a un mes se usa la proporción por días, con tope mensual.
+    const factor = dias === null ? 1 : Math.min(1, dias / 30.4);
+    const base = Math.round(gravableMensual * 100) / 100;
+    return base <= 12699.39 ? Math.round(mensual * factor * 100) / 100 : 0;
+  }
+};
+
+if (typeof window !== 'undefined') window.FISCAL_EJERCICIO = FISCAL_EJERCICIO;
